@@ -1,0 +1,17 @@
+{
+  "name": "pelican-hk",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node game/tools/build.mjs",
+    "thumbs": "node game/tools/thumbs.mjs",
+    "shots": "node game/tools/shots.mjs",
+    "test": "node game/tools/test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "three": "0.187.0"
+  }
+}

@@ -1,0 +1,12 @@
+// 六款單車參數。長度：米。輪徑、軸距、頭管角、把型、架型、顏色全部由呢度決定，
+// 座高同車把位會再按車手體型自動調整（見 bike.js 嘅 fit()）。
+// teeth = [牙盤, 飛輪]；lean = 車手上身前傾角度（度）。
+export const BIKES = [
+  { id: 'road', name: 'Road Bike', zh: '公路車', note: '700c 大輪・彎把・窄胎', R: 0.338, tyre: 0.0145, spokes: 24, bb: 0.274, cs: 0.41, wb: 1.0, head: 72.5, rake: 0.045, crown: 0.365, headTube: [0.385, 0.535], H: [0.452, 0.958], lean: 17, bar: 'drop', frame: 'diamond', fork: 'rigid', teeth: [46, 21], color: '#c9252b', accent: '#f6ead2', wall: '#c9a878', rim: '#2f3437', knob: 0, fender: false },
+  { id: 'mtb', name: 'Mountain Bike', zh: '越野單車', note: '粗胎・直把・前避震', R: 0.352, tyre: 0.034, spokes: 32, bb: 0.305, cs: 0.435, wb: 1.12, head: 68.5, rake: 0.05, crown: 0.475, headTube: [0.495, 0.61], H: [0.452, 1.0], lean: 11, bar: 'wide', frame: 'mtb', fork: 'susp', teeth: [34, 19], color: '#ef6f1a', accent: '#24292c', wall: '#24282b', rim: '#33383b', knob: 1, fender: false },
+  { id: 'dahon', name: 'Dahon 式', zh: '20 吋摺車', note: '20 吋輪・低跨架・摺疊鉸', R: 0.254, tyre: 0.023, spokes: 20, bb: 0.288, cs: 0.4, wb: 1.02, head: 73, rake: 0.032, crown: 0.282, headTube: [0.3, 0.43], H: [0.375, 1.045], lean: 5, bar: 'flat', frame: 'lowstep', fork: 'rigid', teeth: [48, 17], color: '#2f9a6b', accent: '#f2d16b', wall: '#24282b', rim: '#d5dadb', knob: 0, fender: true },
+  { id: 'brompton', name: 'Brompton 式', zh: '16 吋小輪徑', note: '16 吋輪・弧形主樑・M 把', R: 0.208, tyre: 0.0185, spokes: 28, bb: 0.285, cs: 0.385, wb: 1.04, head: 73, rake: 0.03, crown: 0.235, headTube: [0.255, 0.42], H: [0.405, 0.935], lean: 5, bar: 'm', frame: 'arch', fork: 'rigid', teeth: [50, 14], color: '#86bde2', accent: '#33383b', wall: '#c9a878', rim: '#d5dadb', knob: 0, fender: true },
+  { id: 'birdy', name: 'Birdy 式', zh: '18 吋全避震摺車', note: '18 吋輪・前後避震・斜樑架', R: 0.233, tyre: 0.0215, spokes: 20, bb: 0.288, cs: 0.4, wb: 1.03, head: 73, rake: 0.03, crown: 0.3, headTube: [0.315, 0.46], H: [0.385, 1.035], lean: 7, bar: 'riser', frame: 'monocoque', fork: 'link', teeth: [50, 16], color: '#f1f1ea', accent: '#d9482f', wall: '#24282b', rim: '#2f3437', knob: 0, fender: false },
+  { id: 'moulton', name: 'Alex Moulton 式', zh: '桁架小輪車', note: '17 吋輪・格仔桁架・優雅線條', R: 0.22, tyre: 0.0165, spokes: 28, bb: 0.287, cs: 0.415, wb: 1.06, head: 72, rake: 0.035, crown: 0.262, headTube: [0.285, 0.52], H: [0.415, 0.995], lean: 8, bar: 'swept', frame: 'truss', fork: 'leading', teeth: [52, 15], color: '#b57a3c', accent: '#f0e2c6', wall: '#c9a878', rim: '#d5dadb', knob: 0, fender: true },
+];
+export const bikeSpec = (id) => BIKES.find((b) => b.id === id) || BIKES[0];

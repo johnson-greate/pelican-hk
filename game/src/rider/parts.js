@@ -1,0 +1,166 @@
+// 羽毛、翼、嘴、腳：全部由角色參數生成。
+import * as THREE from 'three';
+import { V, lerp, clamp, smooth, keys, rng, surface, Parts, at, taperTube } from '../util.js';
+import { THIGH, SHIN } from './anatomy.js';
+export const C = (h) => new THREE.Color(h);
+
+export function featherMaterial(extra = {}, down = false) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, envMapIntensity: 0.75, ...extra });
+  m.customProgramCacheKey = () => 'feather' + down;
+  m.onBeforeCompile = (s) => {
+    if (down) {                                                    // soft streaks in rest-pose space, so they travel with the skin
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vRest;
+        float dh(vec3 p){ p = fract(p*vec3(.1031,.11369,.13787)); p += dot(p,p.yzx+19.19); return fract((p.x+p.y)*p.z); }
+        float dn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        float dw = dn(vRest*vec3(150.,42.,150.)) * .6 + dn(vRest*vec3(60.,20.,60.)+7.) * .4; diffuseColor.rgb *= .925 + .13*dw;`);
+    }
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      float fz = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+      outgoingLight += diffuseColor.rgb * vec3(1.0, .93, .82) * pow(fz, 2.6) * .2;
+      #include <opaque_fragment>`);
+  };
+  return m;
+}
+
+/** One feather: root at origin, grows along +x, outer face +z. */
+export function featherGeo(nu = 5, nv = 4, camber = 0.16) {
+  return surface((u, v, p) => {
+    const w = 0.5 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u * 0.93 + 0.07), 1.35)), 0.6), s = v * 2 - 1;
+    p.set(u, s * w, -camber * s * s * w * 2 + 0.22 * Math.sin(Math.PI * u) * 0.35);
+  }, nu, nv, { color: (u, v, c) => { const s = Math.abs(v * 2 - 1); c.setScalar(0.84 + 0.16 * smooth(0.1, 0.85, u)); if (s < 0.2) c.multiplyScalar(0.965); } });
+}
+
+/* ---------- wing: a thin, deep blade, built to the exact shoulder-to-wrist length of this rider on this bike ---------- */
+export function wingGeometry(L, pl) {
+  const parts = new Parts(), R = rng(5), g = L / 0.36, CREAM = C(pl.cream), BACK = C(pl.back), BELLY = C(pl.belly), QUILL = C(pl.quill);
+  const cnt = (n) => Math.round(n * Math.max(0.85, g));
+  const cy = keys([[0, 0.0], [0.45, -0.03 * g], [1, 0]]), cz = keys([[0, 0.004], [0.4, 0.07], [0.75, 0.04], [1, 0]]);
+  const up = keys([[0, 0.066], [0.3, 0.076], [0.65, 0.062], [0.9, 0.045], [1, 0.036]]), dn = keys([[0, 0.09], [0.35, 0.125], [0.65, 0.105], [0.9, 0.066], [1, 0.046]]), th = keys([[0, 0.04], [0.35, 0.027], [0.7, 0.018], [1, 0.012]]);
+  const pt = (t, a, p) => { const s = Math.sin(a), c = Math.cos(a); return p.set(t * L, cy(t) + (s > 0 ? up(t) : dn(t)) * s, cz(t) + th(t) * c); };
+  const end = (u) => Math.sqrt(clamp(1 - Math.pow(Math.abs(u * 2 - 1), 10)));
+  parts.add(surface((u, v, p) => {
+    const t = lerp(-0.12, 1.06, u), e = end(u), a = v * Math.PI * 2; pt(clamp(t), a, p); const y = cy(clamp(t)), z = cz(clamp(t)); p.y = y + (p.y - y) * e; p.z = z + (p.z - z) * e; p.x = t * L;
+  }, 26, 20, { wrap: true, color: (u, v, c) => c.copy(CREAM).lerp(BACK, 0.35) }));
+  const f = featherGeo(6, 4), X = V(), Y = V(), Z = V(), m = new THREE.Matrix4(), p = V();
+  const put = (o, dir, out, len, wid, col) => { X.copy(dir).normalize(); Z.copy(out).addScaledVector(X, -out.dot(X)).normalize(); Y.crossVectors(Z, X); m.makeBasis(X.clone().multiplyScalar(len), Y.clone().multiplyScalar(wid), Z.clone().multiplyScalar(len * 0.8)).setPosition(o); parts.add(f, col, m); };
+  const N = cnt(17);                                               // flight feathers: one long, dark-tipped trailing row, a paler row over it
+  for (let i = 0; i < N; i++) {
+    const k = i / (N - 1), t = lerp(0.08, 1.0, k); pt(t, -Math.PI / 2 + 0.3, p); p.y += 0.035; p.z += 0.009 - 0.0014 * (i % 2);
+    const a = lerp(-1.9, -2.2, k), len = lerp(0.185, 0.165, k), out = lerp(0.5, 0.2, k);
+    put(p, V(Math.cos(a), Math.sin(a), out), V(0, 0.15, 1), len, 0.058, BACK.clone().lerp(QUILL, 0.35 + 0.65 * smooth(0.1, 0.95, k)));
+    p.z += 0.0035; put(p, V(Math.cos(a), Math.sin(a), out + 0.03), V(0, 0.15, 1), len * 0.64, 0.056, BACK.clone().lerp(QUILL, 0.06 + 0.1 * k));
+  }
+  for (const [a0, len, n0, w, k] of [[-0.95, 0.088, 14, 0.052, 0.85], [-0.5, 0.078, 14, 0.049, 0.5], [-0.05, 0.07, 13, 0.046, 0.15], [0.42, 0.062, 13, 0.042, -0.4], [0.85, 0.052, 13, 0.038, -0.7]]) {
+    const n = cnt(n0), col = k > 0 ? CREAM.clone().lerp(BACK, k) : CREAM.clone().lerp(BELLY, -k);
+    for (let i = 0; i < n; i++) {
+      const t = lerp(0.02, 1.0, (i + 0.5 * (n % 2)) / n), ny = a0 > 0.6 ? Math.sin(a0) : Math.sin(a0) * 0.45, nz = a0 > 0.6 ? Math.cos(a0) + 0.1 : 1;
+      pt(t, a0, p); p.z += 0.004 * nz; p.y += a0 > 0.6 ? 0.002 : 0; const a = lerp(-2.05, -2.6, t) + (R() - 0.5) * 0.1;
+      put(p, V(Math.cos(a), Math.sin(a), 0.2), V(0, ny, nz), len * lerp(1.05, 0.78, t), w * lerp(1.1, 0.82, t), col.clone().multiplyScalar(0.95 + R() * 0.06));
+    }
+  }
+  for (const [a0, len, n0] of [[-2.2, 0.085, 10], [-2.75, 0.075, 10], [2.95, 0.065, 9], [2.35, 0.052, 10]]) for (let i = 0, n = cnt(n0); i < n; i++) {
+    const t = lerp(0.2, 1.0, (i + 0.5 * (n % 2)) / n); pt(t, a0, p); p.z -= 0.005; const a = lerp(-2.0, -2.5, t);
+    put(p, V(Math.cos(a), Math.sin(a), -0.2), V(0, 0, -1), len * 0.9, 0.044, CREAM.clone().lerp(BACK, 0.45).multiplyScalar(0.96 + R() * 0.06));
+  }
+  return parts.geometry();
+}
+
+/** Wing tip on the grip. Frame: origin = grip centre, +z rearward, +x away from the bike, +y up.
+ *  kind 'along'  – the grip runs fore-and-aft (drop-bar hoods, swept bars): primaries sheathe it lengthwise.
+ *  kind 'across' – the grip runs sideways (flat and M bars): primaries drape over the top and curl down in front.
+ *  gr = grip radius seen from the rider's own scale. */
+export const WRIST = { along: V(0, 0.012, 0.082), across: V(0.004, 0.022, 0.08) };
+export function tipGeometry(kind, gr, pl, k = 1) {
+  const parts = new Parts(), rad0 = gr + 0.0016, CREAM = C(pl.cream), BACK = C(pl.back), QUILL = C(pl.quill), mix = (k) => BACK.clone().lerp(QUILL, k), deg = Math.PI / 180;
+  if (kind === 'along') {
+    const blade = (d, reach, half, layer, droop, base, tip, from = 0.125) => parts.add(surface((u, v, p) => {
+      const s = v * 2 - 1, l = lerp(-from, reach, u), open = smooth(-0.03, -0.12, l), w = half * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.86 + 0.14, 1.9)), 0.62);
+      const rad = rad0 + layer - 0.0016 * s * s, ry = rad + open * 0.026, rx = rad + open * 0.004 - 0.0012, a = d * deg + s * w / (rad + 0.004), past = smooth(0.03, 0.1, l);
+      p.set(Math.cos(a) * rx + past * 0.006 * Math.cos(d * deg), Math.sin(a) * ry + 0.012 * open * 0.8 - droop * past, -l);
+    }, 18, 6, { color: (u, v, c) => { c.copy(base).lerp(tip, smooth(0.5, 0.86, u)); const s = Math.abs(v * 2 - 1); c.multiplyScalar(s < 0.2 ? 0.93 : s > 0.8 ? 0.97 : 1); } }));
+    const P = CREAM.clone().lerp(BACK, 0.35), T = mix(0.5);
+    blade(182, 0.05, 0.015, 0.0005, 0.004, P, T); blade(140, 0.07, 0.0165, 0.0022, 0.004, P, T); blade(62, 0.088, 0.0175, 0.0036, 0.01, P, T); blade(100, 0.098, 0.0175, 0.0054, 0.007, CREAM, T);
+  } else {
+    // Each primary: over the bar, then round its front face. ang runs from 90deg (top) past 0 (front) to the curl.
+    const drape = (x0, half, layer, curl, from, base, tip) => parts.add(surface((u, v, p) => {
+      const s = v * 2 - 1, w = half * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.85 + 0.15, 1.5)), 0.6), R = rad0 + layer - 0.0012 * s * s, L1 = from, L2 = R * (90 + curl) * deg, l = u * (L1 + L2);
+      if (l < L1) { const k = 1 - l / L1; p.set(x0 + s * w, R + 0.02 * k * k + 0.004 * k, L1 * k); }
+      else { const a = 90 * deg - (l - L1) / R; const out = smooth(0.4, 1, (l - L1) / L2) * 0.004; p.set(x0 * (1 + 0.1 * smooth(L1, L1 + L2, l)) + s * w, Math.sin(a) * (R + out), -Math.cos(a) * (R + out)); }
+    }, 26, 6, { color: (u, v, c) => { c.copy(base).lerp(tip, smooth(0.55, 0.9, u)); const s = Math.abs(v * 2 - 1); c.multiplyScalar(s < 0.2 ? 0.93 : s > 0.8 ? 0.97 : 1); } }));
+    const P = CREAM.clone().lerp(BACK, 0.3), T = mix(0.55);
+    [[-0.05, 0.0165, 0, 70], [-0.028, 0.018, 0.0018, 95], [0.018, 0.018, 0, 95], [-0.005, 0.0185, 0.0036, 105]].forEach(([x, h, l, c]) => drape(x, h, l, c, 0.11, P, T));
+    drape(0.038, 0.0165, 0.0022, 80, 0.105, CREAM, T);
+  }
+  // Outer fan: the primaries carry the wing's trailing edge on past the bar, so from the side the tip reads as feathers, never a hand.
+  const f = featherGeo(9, 6, 0.14), X = V(), Y = V(), Z = V(), m = new THREE.Matrix4(), ox = kind === 'along' ? 0 : 0.056 / k - 0.012;
+  const put = (o, th, out, len, wid, col) => { X.set(out, -Math.sin(th), -Math.cos(th)).normalize(); Z.set(1, 0.1, 0); Z.addScaledVector(X, -Z.dot(X)).normalize(); Y.crossVectors(Z, X); parts.add(f, col, m.makeBasis(X.clone().multiplyScalar(len), Y.clone().multiplyScalar(wid), Z.clone().multiplyScalar(len * 0.55)).setPosition(o.x + ox, o.y, o.z)); };
+  const n = 12;
+  for (let i = n - 1; i >= 0; i--) {
+    const k = i / (n - 1), th = lerp(0.06, 1.95, k), len = lerp(0.195, 0.16, k), x = lerp(0.0265, 0.013, k) + gr - 0.0165, o = V(x, lerp(0.034, -0.016, k), lerp(0.1, 0.112, k));
+    put(o, th, 0.03, len, 0.05, mix(lerp(0.62, 0.42, k))); const pale = CREAM.clone().lerp(BACK, lerp(0.3, 0.8, k));
+    o.x += 0.0024; put(o, th, 0.03, len * 0.79, 0.049, pale); o.x -= 0.0048; put(o, th, 0.03, len * 0.79, 0.049, pale);
+  }
+  for (const [cnt, len, x, z, q] of [[9, 0.1, 0.027, 0.122, 0.3], [8, 0.078, 0.03, 0.138, 0.1], [7, 0.06, 0.032, 0.154, 0]]) for (let i = cnt - 1; i >= 0; i--) {
+    const k = i / (cnt - 1); put(V(x + gr - 0.0165 - 0.012 * k, lerp(0.044, -0.02, k), z), lerp(0.1, 1.7, k), 0.04, len, 0.043, CREAM.clone().lerp(BACK, q).multiplyScalar(1 - 0.03 * (i % 2)));
+  }
+  return parts.geometry();
+}
+
+/* ---------- bill and pouch ---------- */
+export function bill({ bill: [bl, bw, bp], head: hd }, col) {
+  const BL = 0.64 * bl, W0 = keys([[0, 0.068 * hd / bw], [0.22, 0.054], [0.55, 0.043], [0.84, 0.055], [0.95, 0.044], [1, 0.016]]), billW = (t) => W0(t) * bw, HI = C(col.hi), MID = C(col.mid), LO = C(col.lo), PO = C(col.pouch), PL = C(col.pouchLo);
+  const up = new Parts(), hi = keys([[0, 0.066 * hd], [0.2, 0.042 * bw], [0.5, 0.023 * bw], [0.85, 0.017 * bw], [1, 0.01]]);
+  up.add(surface((u, v, p) => {
+    const U = u * 1.08 - 0.08, t = clamp(U), a = v * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), w = billW(t) * (u < 1 ? 1 : 0.02), ridge = Math.exp(-c * c * 7) * 0.3 + 0.7;
+    p.set(U * BL, s > 0 ? hi(t) * s * ridge : 0.0085 * s, w * Math.sign(c) * Math.pow(Math.abs(c), 0.72)); p.y -= 0.012 * t * t;
+  }, 44, 28, { wrap: true, color: (u, v, c) => { const s = Math.sin(v * Math.PI * 2), k = Math.cos(v * Math.PI * 2); c.copy(MID).lerp(HI, clamp(s) * 0.8 * (1 - u * 0.5)).lerp(LO, smooth(0.72, 1, u) * 0.65); if (s > 0 && Math.abs(Math.abs(k) - 0.5) < 0.09) c.lerp(LO, 0.5); } }));
+  up.add(taperTube([V(BL * 0.93, 0.004, 0), V(BL * 0.985, 0.003, 0), V(BL * 1.015, -0.012, 0), V(BL * 1.012, -0.034, 0)], keys([[0, 0.009], [0.5, 0.013], [1, 0.003]]), 12, 10), LO.clone().multiplyScalar(0.92));
+  for (const s of [-1, 1]) up.add(new THREE.SphereGeometry(1, 8, 6), LO.clone().multiplyScalar(0.75), at(BL * 0.15, 0.037 * hd, 0.026 * s * bw, 0, 0, -0.12, 0.013, 0.0035, 0.003));
+  const lower = surface((u, v, p) => {
+    const a = v * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); p.set(lerp(-0.06, 0.965, u) * BL, (0.0125 - 0.005 * u) * s - 0.012 * u * u - 0.002, billW(clamp(u * 0.965)) * 0.93 * (u < 1 ? 1 : 0.05) * Math.sign(c) * Math.pow(Math.abs(c), 0.6));
+  }, 36, 20, { wrap: true, color: (u, v, c) => c.copy(MID).lerp(LO, 0.6 + 0.3 * u) });
+  // A soft bag slung between the rami: narrow neck, swells below the bill, sags to a rounded belly, tucks up before the tip.
+  const depth = keys([[0, 0.052], [0.1, 0.125], [0.24, 0.188], [0.38, 0.204], [0.52, 0.168], [0.68, 0.092], [0.82, 0.036], [1, 0.004]]), swell = keys([[0, 0.9], [0.18, 1.22], [0.38, 1.42], [0.6, 1.25], [0.85, 0.95], [1, 0.8]]);
+  const pouch = surface((u, v, p) => {
+    const t = lerp(-0.12, 0.93, u), a = Math.PI * v, s = Math.sin(a), c = Math.cos(a), pleat = Math.sin(v * 50 + 1.2 * Math.sin(u * 5)), soft = smooth(0.12, 0.45, s) * smooth(1, 0.55, u) * smooth(0, 0.12, u);
+    const neck = 1 - 0.16 * Math.exp(-Math.pow((s - 0.2) / 0.13, 2)), w = billW(clamp(t)) * lerp(0.93, swell(u), smooth(0.1, 0.8, s)) * neck, d = depth(u) * bp * (0.2 * s + 0.8 * Math.pow(s, 1.25));
+    p.set(t * BL + 0.026 * s * s * smooth(0, 0.3, u) * smooth(0.9, 0.45, u), -d * (1 + 0.012 * pleat * soft) - 0.007 - 0.012 * t * t, w * Math.sign(c) * Math.pow(Math.abs(c), 0.78) * (1 + 0.02 * pleat * soft));
+  }, 52, 56, { flip: true, color: (u, v, c) => {
+    const s = Math.sin(Math.PI * v), pleat = Math.sin(v * 50 + 1.2 * Math.sin(u * 5));
+    c.copy(PL).lerp(PO, smooth(0.15, 0.7, s)).lerp(PO.clone().lerp(C('#ffe6b8'), 0.4), 0.45 * smooth(0.72, 1, s) * smooth(0.75, 0.35, u)).lerp(MID, smooth(0.66, 1, u) * 0.5).lerp(LO, 0.55 * smooth(0.34, 0.1, s)).multiplyScalar(0.95 + 0.05 * pleat * smooth(0.1, 0.5, s));
+  } });
+  return { upper: up.geometry(), lower, pouch };
+}
+
+/* ---------- legs ---------- */
+export function footGeometry(col) { // origin = ball of the foot, sole on y = 0, toes toward +x
+  const parts = new Parts(), MID = C(col.mid), HI = C(col.hi), toes = [-0.42, 0, 0.42], len = [0.112, 0.128, 0.112], heel = V(-0.058, 0.0135, 0);
+  const edge = (a) => { const k = Math.abs(Math.cos(a / 0.42 * Math.PI)); return lerp(0.1, 0.122, k * k); };
+  const web = (dy) => surface((u, v, p) => { const a = lerp(-0.44, 0.44, v), r = edge(a) * u * 1.32, ridge = Math.pow(Math.abs(Math.cos(a / 0.42 * Math.PI)), 6) * 0.004; p.set(-0.055 + Math.cos(a) * r, lerp(0.012, 0.0042, smooth(0, 0.3, u)) + dy + ridge * (dy > 0 ? 1 : 0), Math.sin(a) * r); }, 10, 24, { flip: dy > 0, color: (u, v, c) => c.copy(HI).lerp(MID, u) });
+  parts.add(web(0.004)); parts.add(web(-0.004));
+  toes.forEach((a, i) => {
+    const L = len[i] * 1.3; parts.add(taperTube([heel, V(-0.055 + Math.cos(a) * L * 0.36, 0.0105, Math.sin(a) * L * 0.36), V(-0.055 + Math.cos(a) * L, 0.0065, Math.sin(a) * L)], keys([[0, 0.014], [0.5, 0.01], [0.9, 0.0085], [1, 0.003]]), 12, 8), MID);
+    parts.add(new THREE.ConeGeometry(0.0045, 0.018, 6), '#6b4a34', at(-0.055 + Math.cos(a) * (L + 0.005), 0.0075, Math.sin(a) * (L + 0.005), 0, -a, -Math.PI / 2 - 0.2));
+  });
+  parts.add(new THREE.SphereGeometry(1, 14, 10), MID, at(-0.06, 0.0205, 0, 0, 0, 0, 0.0235, 0.0205, 0.0215));
+  return parts.geometry();
+}
+export function thighGeometry(k, pl) {
+  const parts = new Parts(), r0 = keys([[0, 0.105], [0.25, 0.108], [0.6, 0.076], [0.88, 0.047], [1, 0.034]]), r = (u) => r0(u) * lerp(k, 1, smooth(0.4, 1, u)), BASE = C(pl.cream).lerp(C(pl.belly), 0.5);
+  parts.add(surface((u, v, p) => { const a = v * Math.PI * 2, R = r(u) * (u < 0.08 ? Math.sqrt(u / 0.08) : 1); p.set(Math.cos(a) * R * 1.08 - 0.012 * Math.sin(u * Math.PI), -u * THIGH * 0.985, Math.sin(a) * R * 0.86); }, 20, 20, { wrap: true, flip: true, color: (u, v, c) => c.copy(BASE) }));
+  const f = featherGeo(6, 4), m = new THREE.Matrix4();
+  for (const [u, n, len, w, q] of [[0.5, 9, 0.08, 0.062, 1], [0.68, 8, 0.075, 0.056, 1], [0.84, 8, 0.062, 0.044, 0.97]]) for (let i = 0; i < n; i++) {
+    const a = (i + (n % 2) * 0.5) / n * Math.PI * 2, R = r(u) - 0.004, out = V(Math.cos(a), 0, Math.sin(a) * 0.86), X = V(Math.cos(a) * 0.02, -1, Math.sin(a) * 0.02).normalize(), Y = V().crossVectors(out, X).normalize(), Z = V().crossVectors(X, Y);
+    parts.add(f, C(pl.belly).multiplyScalar(q), m.makeBasis(X.multiplyScalar(len), Y.multiplyScalar(w), Z.multiplyScalar(len * 0.6)).setPosition(Math.cos(a) * R * 1.08, -u * THIGH, Math.sin(a) * R * 0.86));
+  }
+  return parts.geometry();
+}
+export function shinGeometry(col) {
+  const parts = new Parts();
+  parts.add(taperTube([V(0, 0, 0), V(0.004, -SHIN * 0.5, 0), V(0, -SHIN, 0)], keys([[0, 0.026], [0.2, 0.0195], [0.8, 0.0175], [1, 0.021]]), 16, 12), col.mid); parts.add(new THREE.SphereGeometry(0.031, 16, 12), col.mid);
+  for (let i = 0; i < 7; i++) parts.add(new THREE.TorusGeometry(0.0188, 0.0022, 5, 14), col.lo, at(0.003, -0.1 - i * 0.036, 0, Math.PI / 2));
+  return parts.geometry();
+}
