@@ -109,3 +109,17 @@
    調色 palette、BGM 選擇同 YouTube 歌單連結、
    音效 toggle、鏡頭、速度。存 localStorage，
    提供「重設偏好」按鈕。唔好上傳用戶資料去任何伺服器。
+
+10. **新配角 George**
+    加入 GPT-6.3 Astra 海岸版嗰隻塘鵝做阿塘朋友，
+    名 George（Johnson 寫 Geroge，暫定 George 待確認）。
+    造型跟附件 Pelican_gpt_6.3_astra_grace_edit.html：
+    紅帽紅頸巾海岸風，同阿塘要分得出
+    （建議 George 戴太陽眼鏡或揹小背囊，標誌色用海藍）。
+    做 NPC 同行或可選角色均可，截圖一張證明分得出。
+    參考檔由 Johnson 直接畀 CC，唔好未經批准將原檔入 public repo。
+
+11. **復古車**
+    加入附件海岸版嗰台復古單車做可選車款：
+    彎把、皮座、藤籃、奶油色車架嗰種復古城市車。
+    一樣翼扶把、腳踏貼實，截圖一張。
