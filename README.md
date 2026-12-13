@@ -39,7 +39,7 @@
 - **調色**：六套現成色、場景朝早／黃昏／夜晚、四隻自訂顏色。`HK1-…` 代碼可以複製俾朋友貼返。改到離角色標誌色太遠會提示。
 - **記住設定**：語言、區、角色、車、調色、音樂、歌單連結、音效、鏡頭、車速同打卡，只存喺你部機嘅 localStorage。「重設偏好」會清返晒設定，但留返徽章。
 
-截圖全部由成品影出嚟：[districts](screenshots/districts)、[landmarks](screenshots/landmarks)、[bikes](screenshots/bikes)、[characters](screenshots/characters)、[ui](screenshots/ui)。
+截圖全部由成品影出嚟：[districts](screenshots/districts)、[landmarks](screenshots/landmarks)、[bikes](screenshots/bikes)、[characters](screenshots/characters)、[ui](screenshots/ui)。[en](screenshots/en) 係英文介面宣傳圖，影相時收起咗標題同路牌嗰行細中文副題，遊戲入面仲有。
 
 ## 架構
 
@@ -74,7 +74,7 @@ game/tools/           build、thumbs、shots、test
 npm install
 npm run build    # 打包 index.html
 npm test         # 自動檢查（要有 Google Chrome）
-npm run shots    # 重新影 screenshots/
+npm run shots    # 重新影 screenshots/（淨係影英文宣傳圖：node game/tools/shots.mjs en/）
 npm run thumbs   # 重新影選單縮圖，之後要再 build
 ```
 

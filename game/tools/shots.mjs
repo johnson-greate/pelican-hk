@@ -2,9 +2,9 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { launch, root } from './browser.mjs';
 import { feet } from './feet.mjs';
-const dir = root + 'screenshots/', only = process.argv[2]; if (!only) rmSync(dir, { recursive: true, force: true }); for (const d of ['districts', 'landmarks', 'bikes', 'characters', 'ui']) mkdirSync(dir + d, { recursive: true });
+const dir = root + 'screenshots/', only = process.argv[2]; if (!only) rmSync(dir, { recursive: true, force: true }); for (const d of ['districts', 'landmarks', 'bikes', 'characters', 'ui', 'en']) mkdirSync(dir + d, { recursive: true });
 const b = await launch(); let n = 0;
-async function open(w, h, scale = 1) { const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, locale: 'zh-HK' })).newPage(); p.on('pageerror', (e) => console.error(e.message)); await p.goto(`file://${root}index.html#quality=3`); await p.waitForFunction(() => window.PELICAN); await p.evaluate(() => { PELICAN.manual(); }); return p; }
+async function open(w, h, scale = 1, lang = '') { const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, locale: lang || 'zh-HK' })).newPage(); p.on('pageerror', (e) => console.error(e.message)); await p.goto(`file://${root}index.html${lang && `?lang=${lang}`}#quality=3`); await p.waitForFunction(() => window.PELICAN); await p.evaluate(() => { PELICAN.manual(); }); return p; }
 /** Finds the pedal angle where this camera sees the far foot and the far pedal best. Fails if the frame still hides them: a foot nobody can see on its pedal looks like a foot in mid-air. */
 async function clearest(p, o) {
   const eye = o.near ? [0.53, 0.65, 1.5] : o.cam.p; let best = null; await p.evaluate((o) => { const G = PELICAN; G.setMenu(false); G.set({ district: o.d, rider: o.r, bike: o.b }); }, o);
@@ -17,7 +17,7 @@ async function pose(p, o) {
   await p.evaluate((o) => { const G = PELICAN; document.body.classList.toggle('nohud', !o.hud && !o.menu); G.setLang(o.lang || 'zh-Hant'); G.setTab(o.tab || 'pick'); G.setPal({ tone: 'auto', frame: null, accent: null, hat: null, wrap: null, ...o.pal }); G.setMenu(!!o.menu); G.set({ district: o.d, rider: o.r, bike: o.b }); G.at(o.s - (o.back ?? 3)); (G.W.traffic?.lanes || []).forEach((l, i) => { l.off = (o.off ?? 34) + i * 10; }); if (o.friends) G.W.friends?.forEach((f, i) => { f.x = o.friends[i]; }); G.W.duskLock = o.k ?? 0.42; const v = o.look || o.v || 'side'; G.setView(v, true); G.bird.nextLook = 0; G.run((o.back ?? 3) / G.S.speed); G.run(Math.max(0, 1.2 - (o.back ?? 3) / G.S.speed)); const turn = o.turn ?? 3.4; for (let i = 0; i < 400 && Math.abs(((G.S.wheel * G.bike.gear) % 6.2832) - turn) > 0.08; i++) G.run(1 / 60); G.bird.nextBlink = 9; G.bird.blink = 0; G.run(1 / 60); G.fly.root.visible = !o.nofly; G.shot(o.v || 'side', o.cam || null);
     if (o.near) { const q = o.near === 'grip' ? G.bike.gripPts[0].pos : G.bike.BB, v = new G.THREE.Vector3(q.x, q.y, o.near === 'grip' ? q.z : 0); G.team.localToWorld(v); G.shot('side', o.near === 'grip' ? { p: [v.x + 0.28, v.y + 0.22, v.z + 0.85], t: [v.x - 0.05, v.y, v.z], f: 34 } : { p: [v.x + 0.55, v.y + 0.35, 1.5], t: [v.x, v.y, 0], f: 30 }); } }, o); await p.waitForTimeout(o.near ? 250 : 900);
 }
-async function shoot(p, file, o) { if (only && !file.includes(only)) return; await pose(p, o); await p.screenshot({ path: dir + file + '.jpg', type: 'jpeg', quality: 90 }); n++; }
+async function shoot(p, file, o) { if (only && !file.includes(only)) return; await pose(p, o); await p.screenshot({ path: dir + file + '.jpg', type: 'jpeg', quality: o.lang ? 95 : 90 }); n++; }
 /** Several views in one picture, each with a caption. */
 async function sheet(file, cols, w, h, list) { if (only && !file.includes(only)) return; const p = await open(w, h), cells = []; for (const [cap, o] of list) { await pose(p, { nofly: 1, ...o }); cells.push([cap, 'data:image/jpeg;base64,' + (await p.screenshot({ type: 'jpeg', quality: 92 })).toString('base64')]); } await p.context().close();
   const q = await b.newPage({ viewport: { width: cols * w, height: Math.ceil(list.length / cols) * h } }); await q.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},${w}px)}div{position:relative;height:${h}px}img{width:100%;display:block}b{position:absolute;left:12px;top:12px;background:#fbf3e1;color:#1d2a33;font:600 18px "PingFang HK",sans-serif;padding:5px 11px;border-radius:5px}</style>${cells.map(([c, u]) => `<div><img src="${u}">${c && `<b>${c}</b>`}</div>`).join('')}`); await q.waitForTimeout(300); await q.screenshot({ path: dir + file + '.jpg', type: 'jpeg', quality: 90 }); await q.close(); n++; }
@@ -44,4 +44,12 @@ const q = await open(1600, 900); /* 十二個地標 */
 for (const [d, r, k, L] of [['central', 'tong', 'road', { slab: 62, escalator: 172, tower: 300, wheel: 412 }], ['ytm', 'ou', 'brompton', { neon: 67.5, temple: 196, clock: 318, stars: 398 }], ['shatin', 'suk', 'moulton', { chekung: 70, river: 183, pagoda: 300, amah: 416 }]]) for (const [m, s] of Object.entries(L)) await shoot(q, `landmarks/${d}-${m}`, { d, r, b: k, s, back: d === 'ytm' ? 30 : 8, hud: 1, friends: away });
 const m = await open(390, 844, 2); await shoot(m, 'ui/phone-start', { d: 'ytm', r: 'ou', b: 'brompton', s: 40, menu: 1 }); await shoot(m, 'ui/phone-ride', { d: 'shatin', r: 'mui', b: 'mtb', s: 68, hud: 1, back: 8, friends: away });
 const l = await open(844, 390, 2); await shoot(l, 'ui/phone-landscape', { d: 'ytm', r: 'tong', b: 'road', s: 316, hud: 1, back: 30 });
+/* 英文宣傳圖：用 ?lang=en 開，畀預告片用。行法：node game/tools/shots.mjs en/ */
+if (!only || 'en/'.includes(only) || only.startsWith('en/')) { const e = await open(1600, 900, 1, 'en'); await e.addStyleTag({ content: '#over,#pen{display:none!important}' }); // 遊戲入面標題同路牌有行細中文副題，宣傳圖要全英文，只喺影相時收起
+  const en = (file, o) => shoot(e, 'en/' + file, { lang: 'en', friends: away, ...o });
+  await en('01-start', { d: 'central', r: 'tong', b: 'road', s: 24, menu: 1 });
+  await en('02-yau-tsim-mong-night', { d: 'ytm', r: 'tong', b: 'road', s: 40, v: 'front', hud: 1, k: 1 });
+  await en('03-neon-street', { d: 'ytm', r: 'ou', b: 'brompton', s: 67.5, hud: 1, back: 30, k: 1 });
+  await en('04-central-wheel', { d: 'central', r: 'tong', b: 'road', s: 408, hud: 1, back: 8, off: 60 });
+  await en('05-sha-tin-river', { d: 'shatin', r: 'george', b: 'vintage', s: 183, hud: 1, back: 8 }); }
 await b.close(); console.log(`${n} 張`);
