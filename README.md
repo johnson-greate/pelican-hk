@@ -2,7 +2,9 @@
 
 原創 IP：塘鵝阿塘同家人朋友喺香港 18 區踩單車，每區一條主題街道、一個故事。
 
-**狀態：第一期修訂版（按 [REVIEW.md](REVIEW.md) 改過兩輪），等 Giselle 最後驗收。未經 Giselle 驗收、Johnson 批准，唔會開 GitHub Pages，亦唔好對外宣傳。**
+**狀態：第一期修訂版（按 [REVIEW.md](REVIEW.md) 改過兩輪），Johnson 已批准公開，等 Giselle 最後驗收。**
+
+網上版：<https://johnsontamiwt.github.io/pelican-hk/>（push `main` 會自動更新）
 
 前作：[《塘鵝的未來街之旅》](https://johnsontamiwt.github.io/pelican-future-ride/)
 
