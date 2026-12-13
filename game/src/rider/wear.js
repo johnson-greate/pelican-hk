@@ -154,9 +154,9 @@ export function camera(A, strap) {
 
 /* ---------- George：太陽眼鏡（架喺帽舌上面）同海藍小背囊 ---------- */
 export function shades({ HR }, hd) {
-  const p = new Parts(), g = new Parts(), x = HR.x * 1.09, y = 0.087 * hd, M = (s) => at(x, y, s * 0.054 * hd, 0, s * -0.42 + Math.PI / 2, 0).multiply(at(0, 0, 0, -0.5)), r = 0.041 * hd;
-  for (const s of [-1, 1]) { g.add(new THREE.SphereGeometry(r, 22, 12), '#16384c', M(s).multiply(at(0, 0, 0, 0, 0, 0, 1.08, 0.86, 0.2))); p.add(new THREE.TorusGeometry(r, 0.0062 * hd, 8, 32), '#f6f1e2', M(s).multiply(at(0, 0, 0.002, 0, 0, 0, 1.08, 0.86, 1))); p.add(tube([V(x - 0.004, y + 0.006, s * 0.094 * hd), V(x * 0.62, y + 0.004, s * HR.z * 1.14), V(-x * 0.1, y - 0.012, s * HR.z * 1.16), V(-x * 0.3, y - 0.03, s * HR.z * 1.12)], 0.0048, 20, 8), '#f6f1e2'); }
-  p.add(tube([V(x * 1.1, y + 0.006, -0.018 * hd), V(x * 1.15, y + 0.014, 0), V(x * 1.1, y + 0.006, 0.018 * hd)], 0.005, 12, 8), '#f6f1e2');
+  const p = new Parts(), g = new Parts(), x = HR.x * 1.0, y = 0.098 * hd, M = (s) => at(x, y, s * 0.074 * hd, 0, s * -0.86 + Math.PI / 2, 0).multiply(at(0, 0, 0, -0.3)), r = 0.05 * hd, ARM = '#1c7fa6';
+  for (const s of [-1, 1]) { g.add(new THREE.SphereGeometry(r, 22, 12), '#0f3c56', M(s).multiply(at(0, 0, 0, 0, 0, 0, 1.08, 0.86, 0.2))); p.add(new THREE.TorusGeometry(r, 0.0088 * hd, 8, 32), '#f6f1e2', M(s).multiply(at(0, 0, 0.002, 0, 0, 0, 1.08, 0.86, 1))); p.add(tube([V(x * 0.74, y + 0.004, s * HR.z * 1.12), V(x * 0.4, y, s * HR.z * 1.2), V(-x * 0.15, y - 0.012, s * HR.z * 1.19), V(-x * 0.42, y - 0.034, s * HR.z * 1.1)], 0.0092, 22, 10), ARM); g.add(new THREE.SphereGeometry(r * 0.26, 10, 8), '#bfe6f2', M(s).multiply(at(-s * r * 0.3, r * 0.3, r * 0.17, 0, 0, 0.6, 1.5, 0.5, 0.12))); }
+  p.add(tube([V(x * 1.17, y + 0.004, -0.034 * hd), V(x * 1.23, y + 0.014, 0), V(x * 1.17, y + 0.004, 0.034 * hd)], 0.0075, 12, 8), '#f6f1e2');
   const o = new THREE.Group(); o.add(p.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 })), g.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.3, envMapIntensity: 1.5 }))); o.rotation.z = 0.1; o.position.set(-0.006, 0.006, 0); return o;
 }
 export function backpack(A, col) {
@@ -166,7 +166,8 @@ export function backpack(A, col) {
   put(pod(0.075, 0.135, 0.105, 0.55), C(col), at(0, 0, 0)); put(pod(0.04, 0.062, 0.078, 0.5), HI, at(-0.066, -0.048, 0)); put(pod(0.08, 0.04, 0.109, 0.5), LO, at(-0.004, 0.102, 0));   // body, pocket, flap
   for (const s of [-1, 1]) { put(new THREE.BoxGeometry(0.008, 0.07, 0.014), TAN, at(-0.08, 0.052, s * 0.048)); put(new THREE.BoxGeometry(0.012, 0.014, 0.02), '#e0b45a', at(-0.083, 0.028, s * 0.048)); }
   put(new THREE.TorusGeometry(0.024, 0.0055, 8, 18, Math.PI), TAN, at(0, 0.138, 0, 0, Math.PI / 2, 0)); put(new THREE.CylinderGeometry(0.021, 0.021, 0.2, 14), '#f3ead2', at(0.0, -0.152, 0, Math.PI / 2)); for (const z of [-0.06, 0.06]) put(new THREE.TorusGeometry(0.0215, 0.004, 6, 18), TAN, at(0, -0.152, z));   // rolled towel underneath
-  for (const s of [-1, 1]) { const a = V(0.03, 0.09, s * 0.07).applyMatrix4(M), b = V(0.03, -0.09, s * 0.085).applyMatrix4(M), pts = [a]; for (const [x, y, z] of [[-0.16, 1.36, 0.085], [-0.04, 1.36, 0.1], [0.06, 1.3, 0.125], [0.1, 1.2, 0.15], [0.05, 1.08, 0.19], [-0.1, 1.04, 0.2]]) pts.push(A.drape(V(x, y, s * z), 0.012)); pts.push(b); p.add(tube(pts, 0.0095, 70, 8), LO); }
+  for (const s of [-1, 1]) { const a = V(0.03, 0.09, s * 0.07).applyMatrix4(M), b = V(0.03, -0.09, s * 0.085).applyMatrix4(M), pts = [a]; for (const [x, y, z] of [[-0.16, 1.36, 0.085], [-0.04, 1.36, 0.1], [0.06, 1.3, 0.125], [0.1, 1.2, 0.15], [0.05, 1.08, 0.19], [-0.1, 1.04, 0.2]]) pts.push(A.drape(V(x, y, s * z), y < 1.15 ? -0.004 : 0.012)); pts.push(b);   // tucks under the wing
+     p.add(tube(pts, 0.0095, 70, 8), LO); }
   const m = p.mesh(cloth({ roughness: 0.75 })); m.userData.hull = { c, r: 0.17 }; return m;
 }
 
@@ -193,11 +194,11 @@ export function towelEnds(A, stripe) {
   return p.mesh(cloth({ roughness: 0.98 }));
 }
 
-export const tailMaterial = (kind, hat) => new THREE.MeshStandardMaterial({ roughness: 0.86, side: THREE.DoubleSide, envMapIntensity: 0.6, alphaTest: 0.5, map: canvasTex(128, 512, (x, w, h) => {
+export const tailMaterial = (kind, hat, stripe = '#f6ead2') => new THREE.MeshStandardMaterial({ roughness: 0.86, side: THREE.DoubleSide, envMapIntensity: 0.6, alphaTest: 0.5, map: canvasTex(128, 512, (x, w, h) => {
   const row = (v) => h - v * h;                                                    // v = 1 is the free end
   if (kind === 'scarf') {
     x.fillStyle = hat; x.fillRect(0, row(0.94), w, h); for (let i = 0; i < w; i += 8) { x.fillStyle = 'rgba(40,5,10,.2)'; x.fillRect(i, 0, 3, h); }
-    x.fillStyle = '#f6ead2'; for (const v of [0.86, 0.77]) x.fillRect(0, row(v), w, h * 0.035);
+    x.fillStyle = stripe; for (const v of [0.86, 0.77]) x.fillRect(0, row(v), w, h * 0.035);
     x.fillStyle = hat; for (let i = 2; i < w; i += 14) x.fillRect(i, 0, 8, h * 0.07);
   } else {
     x.fillStyle = hat; x.beginPath(); x.moveTo(0, h); x.lineTo(w, h); x.lineTo(w, h * 0.16); x.lineTo(w * 0.35, 0); x.lineTo(0, h * 0.3); x.fill();

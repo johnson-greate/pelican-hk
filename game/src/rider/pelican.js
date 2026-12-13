@@ -158,9 +158,9 @@ export class Pelican {
     if (has('camera')) put(body, wear.camera(A, wrap));
     if (has('kerchief')) { const k = wear.kerchief(A, hd, hat); put(head, k); const mat = wear.tailMaterial('kerchief', hat); for (const [len, ph] of [[0.25, 1], [0.2, -1]]) this.ribbons.push({ r: new Ribbon(mat, V(), { len, width: 0.07, phase: ph, n: 9, light: 0.9 }), par: head, at: k.userData.knot }); }
     if (has('scarf')) {
-      const o = onBone(1), kp = neck.getPoint(0.3), kt = neck.getTangent(0.3), knot = kp.clone().add(V(-kt.y, kt.x, 0).multiplyScalar(A.neckR(0.3) + 0.012)).add(V(0, 0, 0.03)); put(o, wear.wrapCloth(A, { t0: 0.215, t1: 0.325, hi: wrap, lo: lo(wrap) }));
+      const o = onBone(1), kp = neck.getPoint(0.3), kt = neck.getTangent(0.3), knot = kp.clone().add(V(-kt.y, kt.x, 0).multiplyScalar(A.neckR(0.3) + 0.012)).add(V(0, 0, 0.03)); put(o, wear.wrapCloth(A, { t0: 0.215, t1: 0.325, hi: wrap, lo: lo(wrap), stripe: spec.stripe }));
       const km = add(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: wrap, roughness: 0.86 }), o); km.position.copy(knot); km.scale.set(0.021, 0.028, 0.026);
-      const mat = wear.tailMaterial('scarf', wrap); for (const [len, width, phase] of (spec.tails || [[0.64, 0.125, 1], [0.5, 0.115, -1]])) this.ribbons.push({ r: new Ribbon(mat, knot, { len, width, phase }), par: o, at: knot });
+      const mat = wear.tailMaterial('scarf', wrap, spec.stripe); for (const [len, width, phase] of (spec.tails || [[0.64, 0.125, 1], [0.5, 0.115, -1]])) this.ribbons.push({ r: new Ribbon(mat, knot, { len, width, phase }), par: o, at: knot });
     }
     if (has('towel')) { put(onBone(1), wear.wrapCloth(A, { t0: 0.17, t1: 0.3, hi: '#fbf8ef', lo: '#cfc8b8', rib: 150, thick: 1.5, stripe: wrap })); put(body, wear.towelEnds(A, wrap)); }
     this.ribbons.forEach(({ r }) => { r.mesh.userData.sim = true; put(this.root, r.mesh); });

@@ -1,11 +1,19 @@
 // 由成品 index.html 影相，全部用最高畫質。改咗造型或者場景之後：npm run build && npm run shots
 import { mkdirSync, rmSync } from 'node:fs';
 import { launch, root } from './browser.mjs';
+import { feet } from './feet.mjs';
 const dir = root + 'screenshots/', only = process.argv[2]; if (!only) rmSync(dir, { recursive: true, force: true }); for (const d of ['districts', 'landmarks', 'bikes', 'characters', 'ui']) mkdirSync(dir + d, { recursive: true });
 const b = await launch(); let n = 0;
 async function open(w, h, scale = 1) { const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, locale: 'zh-HK' })).newPage(); p.on('pageerror', (e) => console.error(e.message)); await p.goto(`file://${root}index.html#quality=3`); await p.waitForFunction(() => window.PELICAN); await p.evaluate(() => { PELICAN.manual(); }); return p; }
-/** turn: pedal angle. 3.4 puts the near foot back and the far foot forward, so both feet and both pedals read clearly. */
+/** Finds the pedal angle where this camera sees the far foot and the far pedal best. Fails if the frame still hides them: a foot nobody can see on its pedal looks like a foot in mid-air. */
+async function clearest(p, o) {
+  const eye = o.near ? [0.53, 0.65, 1.5] : o.cam.p; let best = null; await p.evaluate((o) => { const G = PELICAN; G.setMenu(false); G.set({ district: o.d, rider: o.r, bike: o.b }); }, o);
+  for (let t = 2.4; t < 4.25; t += 0.1) { await p.evaluate((t) => { const G = PELICAN; for (let i = 0; i < 900 && Math.abs(((G.S.wheel * G.bike.gear) % 6.2832) - t) > 0.04; i++) G.run(1 / 120); }, t); const [, [foot, pedal]] = await p.evaluate(feet, { eye }), score = Math.min(1, foot / 0.85) * 0.6 + Math.min(1, pedal / 0.45) * 0.4 + 0.5 * Math.abs(Math.cos(t)) - (foot < 0.55 || pedal < 0.25 ? 1 : 0); if (!best || score > best.score) best = { turn: +t.toFixed(1), foot, pedal, score }; }
+  console.log(`${o.b.padEnd(9)} ${o.near ? '近鏡' : '側面'} 曲柄 ${best.turn}：遠側腳露出 ${Math.round(best.foot * 100)}%，踏板 ${Math.round(best.pedal * 100)}%`); if (best.foot < 0.5 || best.pedal < 0.2) { console.error(`  ✗ ${o.b} 遠側腳俾車架遮住`); process.exitCode = 1; } return best.turn;
+}
+/** turn: pedal angle; 'clear' picks the clearest one. */
 async function pose(p, o) {
+  if (o.turn === 'clear') o = { ...o, turn: await clearest(p, o) };
   await p.evaluate((o) => { const G = PELICAN; document.body.classList.toggle('nohud', !o.hud && !o.menu); G.setLang(o.lang || 'zh-Hant'); G.setTab(o.tab || 'pick'); G.setPal({ tone: 'auto', frame: null, accent: null, hat: null, wrap: null, ...o.pal }); G.setMenu(!!o.menu); G.set({ district: o.d, rider: o.r, bike: o.b }); G.at(o.s - (o.back ?? 3)); (G.W.traffic?.lanes || []).forEach((l, i) => { l.off = (o.off ?? 34) + i * 10; }); if (o.friends) G.W.friends?.forEach((f, i) => { f.x = o.friends[i]; }); G.W.duskLock = o.k ?? 0.42; const v = o.look || o.v || 'side'; G.setView(v, true); G.bird.nextLook = 0; G.run((o.back ?? 3) / G.S.speed); G.run(Math.max(0, 1.2 - (o.back ?? 3) / G.S.speed)); const turn = o.turn ?? 3.4; for (let i = 0; i < 400 && Math.abs(((G.S.wheel * G.bike.gear) % 6.2832) - turn) > 0.08; i++) G.run(1 / 60); G.bird.nextBlink = 9; G.bird.blink = 0; G.run(1 / 60); G.fly.root.visible = !o.nofly; G.shot(o.v || 'side', o.cam || null);
     if (o.near) { const q = o.near === 'grip' ? G.bike.gripPts[0].pos : G.bike.BB, v = new G.THREE.Vector3(q.x, q.y, o.near === 'grip' ? q.z : 0); G.team.localToWorld(v); G.shot('side', o.near === 'grip' ? { p: [v.x + 0.28, v.y + 0.22, v.z + 0.85], t: [v.x - 0.05, v.y, v.z], f: 34 } : { p: [v.x + 0.55, v.y + 0.35, 1.5], t: [v.x, v.y, 0], f: 30 }); } }, o); await p.waitForTimeout(o.near ? 250 : 900);
 }
@@ -15,17 +23,17 @@ async function sheet(file, cols, w, h, list) { if (only && !file.includes(only))
   const q = await b.newPage({ viewport: { width: cols * w, height: Math.ceil(list.length / cols) * h } }); await q.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},${w}px)}div{position:relative;height:${h}px}img{width:100%;display:block}b{position:absolute;left:12px;top:12px;background:#fbf3e1;color:#1d2a33;font:600 18px "PingFang HK",sans-serif;padding:5px 11px;border-radius:5px}</style>${cells.map(([c, u]) => `<div><img src="${u}">${c && `<b>${c}</b>`}</div>`).join('')}`); await q.waitForTimeout(300); await q.screenshot({ path: dir + file + '.jpg', type: 'jpeg', quality: 90 }); await q.close(); n++; }
 const away = [40, 43, -40, -30], p = await open(1600, 900);
 /* 每區一張（連介面） */
-await shoot(p, 'districts/01-central', { d: 'central', r: 'tong', b: 'road', s: 408, hud: 1, back: 8 });
+await shoot(p, 'districts/01-central', { d: 'central', r: 'tong', b: 'road', s: 408, hud: 1, back: 8, off: 60 });
 await shoot(p, 'districts/02-yau-tsim-mong', { d: 'ytm', r: 'ou', b: 'brompton', s: 68, hud: 1, back: 30 });
 await shoot(p, 'districts/03-sha-tin', { d: 'shatin', r: 'mui', b: 'mtb', s: 68, hud: 1, back: 8, friends: away });
 /* 每款單車一張：九款都由阿塘踩，同一角度，雙腳同雙翼都睇得清 */
-const BIKE = [['road', 'Road Bike', 'central', 120], ['mtb', 'Mountain Bike', 'shatin', 132], ['dahon', 'Dahon 式', 'shatin', 138], ['brompton', 'Brompton 式', 'shatin', 250], ['birdy', 'Birdy 式', 'central', 250], ['moulton', 'Alex Moulton 式', 'shatin', 242], ['strida', 'Strida 式', 'central', 112], ['reach', 'Pacific Reach 式', 'shatin', 232], ['vintage', '復古車', 'central', 130]];
-for (const [i, [id, , d, s]] of BIKE.entries()) await shoot(p, `bikes/0${i + 1}-${id}`, { d, r: 'tong', b: id, s, nofly: 1, cam: { p: [0.75, 1.05, 4.6], t: [0.1, 0.98, 0], f: 30 }, friends: away });
+const BIKE = [['road', 'Road Bike', 'central', 124], ['mtb', 'Mountain Bike', 'shatin', 132], ['dahon', 'Dahon 式', 'shatin', 138], ['brompton', 'Brompton 式', 'shatin', 222], ['birdy', 'Birdy 式', 'central', 250], ['moulton', 'Alex Moulton 式', 'shatin', 242], ['strida', 'Strida 式', 'central', 112], ['reach', 'Pacific Reach 式', 'shatin', 232], ['vintage', '復古車', 'central', 130]];
+for (const [i, [id, , d, s]] of BIKE.entries()) await shoot(p, `bikes/0${i + 1}-${id}`, { d, r: 'tong', b: id, s, nofly: 1, turn: 'clear', off: 60, cam: { p: [0.75, 1.05, 4.6], t: [0.1, 0.98, 0], f: 30 }, friends: away });
 /* 接觸位近鏡：每款車左邊睇翼尖，右邊睇雙腳 */
-await sheet('bikes/contact-grips-feet', 6, 480, 400, BIKE.flatMap(([id, name]) => [[`${name}・把手`, { d: 'shatin', r: 'tong', b: id, s: 132, near: 'grip', friends: away }], [`${name}・踏板`, { d: 'shatin', r: 'tong', b: id, s: 132, near: 'foot', friends: away }]]));
+await sheet('bikes/contact-grips-feet', 6, 480, 400, BIKE.flatMap(([id, name]) => [[`${name}・把手`, { d: 'shatin', r: 'tong', b: id, s: 132, near: 'grip', friends: away }], [`${name}・踏板`, { d: 'shatin', r: 'tong', b: id, s: 132, near: 'foot', turn: 'clear', friends: away }]]));
 /* 每個角色一張：專屬單車 */
 for (const [i, [id, bk, d, s, y]] of [['tong', 'road', 'central', 66, 1.18], ['ou', 'brompton', 'central', 112, 1.1], ['mui', 'mtb', 'shatin', 128, 1.0], ['suk', 'moulton', 'shatin', 214, 1.18], ['george', 'vintage', 'shatin', 236, 1.14]].entries()) await shoot(p, `characters/0${i + 1}-${id}`, { d, r: id, b: bk, s, nofly: 1, cam: { p: [3.0, 1.4, 2.65], t: [0.16, y - 0.1, 0], f: 35 }, look: 'front', friends: away });
-await sheet('characters/06-tong-vs-george', 2, 800, 800, [['阿塘：長頸、紅帽紅頸巾', { d: 'shatin', r: 'tong', b: 'road', s: 236, cam: { p: [2.4, 1.5, 3.2], t: [0.12, 1.08, 0], f: 32 }, look: 'front', friends: away }], ['George：短頸大眼、太陽眼鏡、海藍背囊', { d: 'shatin', r: 'george', b: 'road', s: 236, cam: { p: [2.4, 1.5, 3.2], t: [0.12, 1.08, 0], f: 32 }, look: 'front', friends: away }]]);
+await sheet('characters/06-tong-vs-george', 2, 800, 800, [['阿塘：長頸、紅帽紅頸巾', { d: 'shatin', r: 'tong', b: 'road', s: 236, cam: { p: [2.4, 1.5, 3.2], t: [0.12, 1.08, 0], f: 32 }, look: 'front', friends: away }], ['George：短頸大眼、太陽眼鏡、海藍間條同背囊', { d: 'shatin', r: 'george', b: 'road', s: 236, cam: { p: [2.4, 1.5, 3.2], t: [0.12, 1.08, 0], f: 32 }, look: 'front', friends: away }]]);
 /* 三鏡頭、色調、開始畫面 */
 for (const v of ['side', 'rear', 'front']) await shoot(p, `ui/camera-${v}`, { d: 'shatin', r: 'tong', b: 'road', s: 150, v, hud: 1, friends: [9, 6.4, 22, 34] });
 await shoot(p, 'ui/start-desktop', { d: 'central', r: 'tong', b: 'road', s: 24, menu: 1 }); await shoot(p, 'ui/start-palette', { d: 'ytm', r: 'george', b: 'vintage', s: 40, menu: 1, tab: 'pal', pal: { frame: '#8fcdb6', accent: '#fbf3e1', hat: '#3f7fd0' } }); await shoot(p, 'ui/start-sound', { d: 'shatin', r: 'suk', b: 'reach', s: 24, menu: 1, tab: 'snd' });
@@ -33,7 +41,7 @@ await shoot(p, 'ui/night', { d: 'ytm', r: 'suk', b: 'moulton', s: 40, v: 'front'
 await sheet('ui/languages', 2, 1280, 720, [['简体中文', 'zh-Hans'], ['日本語', 'ja'], ['English', 'en'], ['Deutsch', 'de']].map(([, lang], i) => ['', { d: ['central', 'ytm', 'shatin', 'ytm'][i], r: ['mui', 'ou', 'george', 'suk'][i], b: ['dahon', 'birdy', 'strida', 'moulton'][i], s: [24, 40, 24, 100][i], menu: 1, lang }]));
 await sheet('ui/tones', 3, 960, 540, [['朝早', 'dawn'], ['黃昏', 'dusk'], ['夜晚', 'night']].map(([c, tone]) => [c, { d: 'central', r: 'tong', b: 'road', s: 100, v: 'front', pal: { tone } }]));
 const q = await open(1600, 900); /* 十二個地標 */
-for (const [d, r, k, L] of [['central', 'tong', 'road', { slab: 62, escalator: 172, tower: 300, wheel: 412 }], ['ytm', 'ou', 'brompton', { neon: 70, temple: 196, clock: 318, stars: 398 }], ['shatin', 'suk', 'moulton', { chekung: 70, river: 183, pagoda: 300, amah: 416 }]]) for (const [m, s] of Object.entries(L)) await shoot(q, `landmarks/${d}-${m}`, { d, r, b: k, s, back: d === 'ytm' ? 30 : 8, hud: 1, friends: away });
+for (const [d, r, k, L] of [['central', 'tong', 'road', { slab: 62, escalator: 172, tower: 300, wheel: 412 }], ['ytm', 'ou', 'brompton', { neon: 67.5, temple: 196, clock: 318, stars: 398 }], ['shatin', 'suk', 'moulton', { chekung: 70, river: 183, pagoda: 300, amah: 416 }]]) for (const [m, s] of Object.entries(L)) await shoot(q, `landmarks/${d}-${m}`, { d, r, b: k, s, back: d === 'ytm' ? 30 : 8, hud: 1, friends: away });
 const m = await open(390, 844, 2); await shoot(m, 'ui/phone-start', { d: 'ytm', r: 'ou', b: 'brompton', s: 40, menu: 1 }); await shoot(m, 'ui/phone-ride', { d: 'shatin', r: 'mui', b: 'mtb', s: 68, hud: 1, back: 8, friends: away });
 const l = await open(844, 390, 2); await shoot(l, 'ui/phone-landscape', { d: 'ytm', r: 'tong', b: 'road', s: 316, hud: 1, back: 30 });
 await b.close(); console.log(`${n} 張`);

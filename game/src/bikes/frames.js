@@ -87,8 +87,8 @@ export const FRAMES = {
   },
   // Strida 式：三枝直通砌成一個 A 字。前通跟車頭轉（喺 FORKS.aframe），呢度係後通同底通。
   aframe(b) {
-    const { paint: f, metal: m, matte: k, BB, REAR, S, P, AXIS, apex, seatPos, saddleY } = b, c = S.color, top = P(apex - 0.035), foot = off(REAR, 0.004, 0.006, -0.058), node = P(0.185), r = 0.0215;
-    f.add(rod(foot, off(top, -0.012, 0.002), r, r, 18), c); f.add(tube([off(foot, 0.03, 0.02, 0.004), off(BB, -0.06, -0.004, -0.02), off(BB, 0.08, 0.004), off(node, -0.01, 0)], 0.0195, 30, 14), c);
+    const { paint: f, metal: m, matte: k, BB, REAR, S, P, AXIS, apex, seatPos, saddleY } = b, c = S.color, top = P(apex - 0.035), foot = off(REAR, 0.004, 0.006, -0.058), node = P(0.05).setZ(-0.055), r = 0.0215, low = (x) => L(foot, node, (x - foot.x) / (node.x - foot.x));
+    f.add(rod(foot, off(top, -0.012, 0.002), r, r, 18), c); f.add(rod(foot, node, 0.0185, 0.0185, 16), c); f.add(taperTube([low(BB.x), off(BB, 0, -0.03, -0.034), off(BB, 0, 0, -0.024)], (t) => lerp(0.017, 0.024, t), 12, 14), c);
     for (const [p, h] of [[top, 0.06], [node, 0.05]]) { k.add(ring(p, AXIS, 0.0285, h, 20), '#2b2f33'); f.add(ring(p, AXIS, 0.0292, 0.01, 20), S.accent); } m.add(rod(off(foot, 0, 0, -0.012), off(REAR, 0, 0, 0.04), 0.0105), ST); k.add(new THREE.SphereGeometry(0.029, 14, 10), '#2b2f33', at(foot.x, foot.y, foot.z));
     // Saddle clamp: a moulded arm that rides on the rear tube.
     const on = (y) => L(foot, top, (y - foot.y) / (top.y - foot.y)), s0 = on(saddleY - 0.2), s1 = on(saddleY - 0.08), sd = V(seatPos.x + 0.01, saddleY - 0.02, 0); k.add(taperTube([s0, L(s0, sd, 0.55), sd], (t) => lerp(0.024, 0.016, t), 14, 12), '#2b2f33'); k.add(rod(s1, sd, 0.013, 0.013, 12), '#2b2f33'); for (const q of [s0, s1]) k.add(ring(q, top.clone().sub(foot).normalize(), 0.028, 0.045, 18), '#2b2f33');
@@ -102,8 +102,12 @@ export const FRAMES = {
     { const g = new THREE.Shape(), a = L(HB, HT, 0.9), q = L(HT, j, 0.2); g.moveTo(a.x, a.y - 0.02); g.lineTo(HB.x - 0.01, HB.y + 0.04); g.lineTo(L(HB, BB, 0.24).x, L(HB, BB, 0.24).y + 0.02); g.lineTo(q.x, q.y - 0.012); f.add(new THREE.ExtrudeGeometry(g, { depth: 0.016, bevelEnabled: false }), c, at(0, 0, -0.008)); }   // gusset behind the head
     { const h = L(HB, BB, 0.5).add(V(0, 0.012, 0)), d = BB.clone().sub(HB).normalize(); for (const q of [-0.02, 0.02]) f.add(ring(h.clone().addScaledVector(d, q), d, 0.0435, 0.015, 22), S.accent); k.add(rod(off(h, -0.02, 0.012, 0.044), off(h, 0.03, 0.03, 0.05), 0.0075, 0.005), DK); }           // folding latch
     // One-piece rear triangle on a pivot, with a shock leaning on the seat tube.
-    const pv = off(BB, -0.045, 0.02), tp = V(-0.175, 0.475, 0), eye = off(b.seat(0.53), -0.016, 0); for (const s of [-1, 1]) { f.add(tube([off(pv, 0, 0, s * 0.026), V(lerp(pv.x, REAR.x, 0.5), lerp(pv.y, REAR.y, 0.55), s * 0.044), off(REAR, 0, 0, s * 0.047)], 0.0135, 16, 10), c); f.add(tube([off(tp, 0, 0, s * 0.018), L(tp, REAR, 0.5).add(V(-0.01, 0.018, s * 0.042)), off(REAR, 0, 0, s * 0.047)], 0.0105, 16, 10), c); f.add(rod(off(pv, 0, 0, s * 0.026), off(tp, 0, 0, s * 0.018), 0.0115), c); }
-    m.add(rod(off(pv, 0, 0, -0.04), off(pv, 0, 0, 0.04), 0.0155), ST); k.add(rod(L(tp, eye, 0.12), L(tp, eye, 0.72), 0.0235, 0.0235, 18), S.accent); m.add(rod(tp, eye, 0.011), ST); for (const t of [0.12, 0.42, 0.72]) k.add(ring(L(tp, eye, t), eye.clone().sub(tp).normalize(), 0.0262, 0.006), DK);
+    const pv = off(BB, -0.05, 0.03), tp = V(-0.222, 0.462, 0), eye = off(b.seat(0.612), -0.03, 0.002), AL = '#d9dee0', ax = eye.clone().sub(tp).normalize(), len = eye.distanceTo(tp); for (const s of [-1, 1]) {
+      m.add(taperTube([off(pv, 0, 0, s * 0.03), V(lerp(pv.x, REAR.x, 0.5), lerp(pv.y, REAR.y, 0.55), s * 0.045), off(REAR, 0, 0, s * 0.048)], (t) => lerp(0.0175, 0.013, t), 16, 12), AL); m.add(tube([off(tp, 0, 0, s * 0.022), L(tp, REAR, 0.5).add(V(-0.012, 0.02, s * 0.043)), off(REAR, 0, 0, s * 0.048)], 0.0125, 16, 10), AL); m.add(rod(off(pv, 0, 0, s * 0.03), off(tp, 0, 0, s * 0.022), 0.0145), AL);
+      k.add(new THREE.CylinderGeometry(0.0255, 0.0255, 0.012, 24), DK, at(pv.x, pv.y, s * 0.046, Math.PI / 2)); k.add(new THREE.CylinderGeometry(0.0165, 0.0165, 0.016, 20), S.accent, at(pv.x, pv.y, s * 0.046, Math.PI / 2)); f.add(rod(b.seat(0.612).setZ(s * 0.02), off(eye, 0, 0, s * 0.02), 0.011), c); k.add(new THREE.CylinderGeometry(0.0125, 0.0125, 0.01, 16), DK, at(eye.x, eye.y, s * 0.03, Math.PI / 2)); k.add(new THREE.CylinderGeometry(0.0125, 0.0125, 0.01, 16), DK, at(tp.x, tp.y, s * 0.037, Math.PI / 2));
+    }
+    m.add(rod(tp, eye, 0.0085), ST); k.add(rod(L(tp, eye, 0.52), L(tp, eye, 0.9), 0.0165, 0.0165, 18), DK); for (const t of [0.12, 0.88]) k.add(ring(L(tp, eye, t), ax, 0.0295, 0.008, 22), DK);
+    { const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ax), pts = []; for (let i = 0; i <= 96; i++) { const t = i / 96, a = t * Math.PI * 12; pts.push(V(Math.cos(a) * 0.0235, len * lerp(0.14, 0.86, t), Math.sin(a) * 0.0235).applyQuaternion(q).add(tp)); } k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 150, 0.0052, 7), S.accent); }
     b.disc(REAR, -1, off(REAR, 0.045, 0.07));
   },
   // 復古車：彎上通、全包鏈罩、奶油色。

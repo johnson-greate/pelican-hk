@@ -90,9 +90,14 @@ export function minibus(roof, word, night) {
   for (const s of [1, -1]) p.tex.add(uvQuad(L, H, whole(0, 0, 1, 1), s < 0), '#fff', at(0, y0 + H / 2, s * W / 2, 0, s > 0 ? 0 : Math.PI)); p.matte.add(box(L, 0.16, W), roof, at(0, y0 + H + 0.04, 0)); p.matte.add(box(L - 0.2, 0.24, W - 0.2), '#262c2e', at(0, 0.38, 0)); for (const s of [1, -1]) { p.matte.add(box(0.06, H, W), '#f3ecd8', at(s * L / 2, y0 + H / 2, 0)); p.glass.add(box(0.05, 0.86, W - 0.24), '#26363d', at(s * (L / 2 + 0.03), y0 + 1.36, 0)); } p.glow.add(box(0.16, 0.2, 1.1), night ? '#ffdf9a' : '#f3ecd8', at(L / 2 - 0.1, y0 + H + 0.2, 0)); for (const x of [-2, 2.1]) for (const z of [-0.88, 0.88]) wheel(p, x, z, 0.36); lamps(p, -L / 2 - 0.04, L / 2 + 0.04, 0.72, 0.76); return assemble(p, { ...tx, glow: night ? 0.85 : 0.25 });
 }
 
+/** Dark, soft pool under a vehicle: deepest between the wheels, gone just past the sills. Without it a car looks as if it hovers. */
+let pool; function grounded(o) {
+  const b = new THREE.Box3().setFromObject(o), L = b.max.x - b.min.x, W = b.max.z - b.min.z, m = 0.55; if (!pool) { const w = 128, h = 64, d = new Uint8Array(w * h * 4), edge = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = Math.min(i + 0.5, w - i - 0.5) / w, v = Math.min(j + 0.5, h - j - 0.5) / h, q = (j * w + i) * 4; d[q] = d[q + 1] = d[q + 2] = 255; d[q + 3] = 235 * edge(u / 0.13) * edge(v / 0.3); } pool = new THREE.DataTexture(d, w, h); pool.magFilter = pool.minFilter = THREE.LinearFilter; pool.needsUpdate = true; }
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(L + m * 2, W + m * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pool, color: '#07090d', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); s.position.set((b.max.x + b.min.x) / 2, 0.014, (b.max.z + b.min.z) / 2); s.renderOrder = 1; o.add(s);
+}
 /** One-way lanes to the rider's left. Everything in a lane shares a speed, so nothing can collide. */
 export class Traffic {
-  constructor(root, lanes) { this.lanes = lanes.map(({ z, v, cars, gap }) => ({ z, v, span: cars.length * gap, cars: cars.map((o, i) => { o.position.z = z; root.add(o); return { o, x0: i * gap }; }), off: 0 })); }
+  constructor(root, lanes) { this.lanes = lanes.map(({ z, v, cars, gap }) => ({ z, v, span: cars.length * gap, cars: cars.map((o, i) => { grounded(o); o.position.z = z; root.add(o); return { o, x0: i * gap }; }), off: 0 })); }
   /** hush: near a landmark, traffic behind holds back and anything alongside pulls ahead, so the view stays clear. */
   update(dt, speed, hush = false) {
     for (const l of this.lanes) {

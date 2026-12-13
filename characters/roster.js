@@ -43,7 +43,7 @@ export const ROSTER = [
   },
   {
     id: 'george', name: 'George', role: '海邊朋友', bike: 'vintage', color: '#1c7fa6',
-    line: '喺海邊大嘅塘鵝，踩復古車探阿塘。', gear: '紅帽紅頸巾・太陽眼鏡・海藍背囊', tape: '#f4e7c8', tails: [[0.42, 0.105, 1], [0.34, 0.1, -1]],
+    line: '喺海邊大嘅塘鵝，踩復古車探阿塘。', gear: '紅帽紅頸巾・太陽眼鏡・海藍背囊', tape: '#f4e7c8', stripe: '#1c7fa6', tails: [[0.42, 0.105, 1], [0.34, 0.1, -1]],
     scale: 0.97,
     shape: { girth: [1.1, 1.0, 1.1], chest: 1.05, neck: [0.72, 0.74, 1.42], head: 1.2, bill: [0.86, 1.2, 1.12], eye: 1.5, sclera: 1, thigh: 1.05, knee: 0.16 },
     plumage: { cream: '#fbf3e2', belly: '#fffaf0', back: '#ecdfc6', patch: '#fbe3b4', quill: '#1d2f4d', skin: '#fbe6c2', blush: '#f2935e' },

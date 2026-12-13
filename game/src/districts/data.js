@@ -10,9 +10,9 @@ export const DISTRICTS = [
     ] },
   { id: 'ytm', en: 'Yau Tsim Mong', zh: '油尖旺',
     marks: [
-      { id: 'neon', s: 70, tall: 0.4 },
+      { id: 'neon', s: 70, tall: 0.62 },
       { id: 'temple', s: 196, tall: 0.5 },
-      { id: 'clock', s: 318, tall: 1.25, v: { opened: '1915', height: 44 } },
+      { id: 'clock', s: 318, tall: 1.5, v: { opened: '1915', height: 44 } },
       { id: 'stars', s: 408, v: { reopened: '2019' } },
     ] },
   { id: 'shatin', en: 'Sha Tin', zh: '沙田',
