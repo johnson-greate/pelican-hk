@@ -1,0 +1,256 @@
+{
+  "$meta": {
+    "name": "Deutsch",
+    "tag": "de",
+    "dir": "ltr",
+    "match": [
+      "de"
+    ],
+    "fallback": [
+      "en",
+      "zh-Hant"
+    ],
+    "order": 5
+  },
+  "app": {
+    "title": "Pelikan-Tour Hongkong",
+    "small": "塘鵝環遊香港",
+    "loading": "Die Räder werden startklar gemacht…",
+    "noWebGL": "WebGL ist auf diesem Gerät oder in diesem Browser nicht verfügbar. Die 3D-Ansicht kann nicht gezeigt werden. Bitte einen anderen Browser probieren.",
+    "going": "Unterwegs nach {district}…",
+    "canvas": "3D-Ansicht: Ein Pelikan fährt mit dem Rad durch Hongkong"
+  },
+  "menu": {
+    "language": "Sprache",
+    "tabChoose": "Auswahl",
+    "tabColours": "Farben",
+    "tabSound": "Ton",
+    "where": "Wohin",
+    "who": "Wer fährt",
+    "which": "Welches Rad",
+    "summary": "{rider} fährt nach {district}. Rad: {bike}.",
+    "story": "Geschichte: {story}",
+    "go": "Los!"
+  },
+  "hud": {
+    "change": "Ändern",
+    "stamps": "Stempel",
+    "collected": "gesammelt",
+    "notYet": "noch offen",
+    "passing": "Gerade hier: ",
+    "next": "Als Nächstes: ",
+    "distance": "{place}, {distance:meter}",
+    "camera": "Kamera",
+    "side": "Seite",
+    "rear": "Hinten",
+    "front": "Vorn",
+    "speed": "Tempo",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "close": "Schließen",
+    "stampTop": "War",
+    "stampBottom": "hier",
+    "kmh": "km/h"
+  },
+  "palette": {
+    "presets": "Fertige Farbsets",
+    "custom": "Selbst mischen",
+    "frame": "Rahmen",
+    "accent": "Akzentfarbe",
+    "time": "Tageszeit",
+    "tone": {
+      "auto": "Original",
+      "dawn": "Morgen",
+      "dusk": "Abend",
+      "night": "Nacht"
+    },
+    "set": {
+      "own": "Original",
+      "coast": "Küste",
+      "mint": "Minzmorgen",
+      "sunset": "Abendrot",
+      "neon": "Neonnacht",
+      "tea": "Milchtee"
+    },
+    "undo": "Zurück",
+    "undoAll": "Alles zurück",
+    "part": {
+      "cap": "Mütze",
+      "scarf": "Schal",
+      "kerchief": "Kopftuch",
+      "strap": "Kameragurt",
+      "helmet": "Helm",
+      "chin": "Kinnriemen",
+      "flatcap": "Schiebermütze",
+      "towel": "Handtuchstreifen"
+    },
+    "warn": "{item}: weit weg von der Erkennungsfarbe. {rider} ist so schwer zu erkennen.",
+    "warnAs": "{item}: weit weg von der Erkennungsfarbe. {rider} sieht jetzt eher aus wie {other}.",
+    "warnFix": "Erkennungsfarbe nehmen",
+    "code": "Farbcode",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "paste": "Code von Freunden einfügen",
+    "apply": "Anwenden",
+    "codeOk": "Übernommen.",
+    "codeBad": "Das ist kein Farbcode. Er sieht so aus: "
+  },
+  "sound": {
+    "music": "Musik",
+    "bgm": {
+      "none": "Stumm",
+      "coast": "Küstenmelodie (Synth)",
+      "wind": "Rückenwind (Original, Monsunstimmung)",
+      "yt": "Meine YouTube-Playlist"
+    },
+    "making": "Die Musik wird erzeugt…",
+    "tap": "Einmal tippen, dann startet die Musik.",
+    "noAudio": "Dieser Browser kann keinen Ton abspielen.",
+    "ytLabel": "Link zur YouTube-Playlist",
+    "ytPlay": "Abspielen",
+    "ytStop": "Stopp",
+    "ytNote": "Erst nach „Abspielen“ wird YouTube kontaktiert. Die Playlist muss öffentlich oder nicht gelistet sein.",
+    "ytBad": "Das ist kein Playlist-Link. Er muss list= enthalten.",
+    "ytFile": "Die Seite ist als lokale Datei geöffnet. YouTube zeigt dann eventuell Fehler 153. Über eine Webadresse klappt es zuverlässig.",
+    "ytOpen": "Auf YouTube öffnen",
+    "effects": "Fahrgeräusche",
+    "fx": {
+      "wind": "Wind",
+      "pedal": "Pedale",
+      "chain": "Kette",
+      "street": "Straße"
+    }
+  },
+  "settings": {
+    "reset": "Einstellungen zurücksetzen",
+    "resetSure": "Nochmals drücken zum Zurücksetzen",
+    "resetNote": "Die Auswahl bleibt auf diesem Gerät. Stempel bleiben erhalten."
+  },
+  "district": {
+    "central": {
+      "name": "Central & Western",
+      "mood": "Straßenbahn am Morgen",
+      "story": "Verabredung auf den Steinstufen"
+    },
+    "ytm": {
+      "name": "Yau Tsim Mong",
+      "mood": "Neon bei Nacht",
+      "story": "Schatzsuche auf dem Nachtmarkt"
+    },
+    "shatin": {
+      "name": "Sha Tin",
+      "mood": "Nachmittag am Fluss",
+      "story": "Familientag am Shing Mun"
+    }
+  },
+  "rider": {
+    "tong": {
+      "name": "Ah Tong",
+      "role": "Der Held"
+    },
+    "ou": {
+      "name": "Siu Au",
+      "role": "Freundin"
+    },
+    "mui": {
+      "name": "Tong Mui",
+      "role": "Kleine Schwester"
+    },
+    "suk": {
+      "name": "Onkel Tong",
+      "role": "Papa"
+    },
+    "george": {
+      "name": "George",
+      "role": "Freund vom Meer"
+    }
+  },
+  "bike": {
+    "road": {
+      "name": "Rennrad",
+      "note": "28-Zoll-Laufräder"
+    },
+    "mtb": {
+      "name": "Mountainbike",
+      "note": "Dicke Reifen"
+    },
+    "dahon": {
+      "name": "Dahon-Stil",
+      "note": "20-Zoll-Faltrad"
+    },
+    "brompton": {
+      "name": "Brompton-Stil",
+      "note": "16-Zoll-Faltrad"
+    },
+    "birdy": {
+      "name": "Birdy-Stil",
+      "note": "18 Zoll, voll gefedert"
+    },
+    "moulton": {
+      "name": "Alex-Moulton-Stil",
+      "note": "Gitterrohrrahmen"
+    },
+    "strida": {
+      "name": "Strida-Stil",
+      "note": "A-Rahmen-Faltrad"
+    },
+    "reach": {
+      "name": "Pacific-Reach-Stil",
+      "note": "20 Zoll, hinten gefedert"
+    },
+    "vintage": {
+      "name": "Retro-Rad",
+      "note": "Ledersattel und Korb"
+    }
+  },
+  "mark": {
+    "slab": {
+      "name": "Steinstufenstraße",
+      "fact": "Offiziell Pottinger Street, nach dem ersten Gouverneur. Die unebenen Platten geben Halt und lassen Regen ablaufen."
+    },
+    "escalator": {
+      "name": "Mid-Levels-Rolltreppe",
+      "fact": "Seit {opened:year} in Betrieb, über {length:meter} lang. Sie führt von Central {rise:meter} hinauf in die Mid-Levels."
+    },
+    "tower": {
+      "name": "Turm im IFC-Stil",
+      "fact": "Vorbild ist Two IFC: {floors:number} Stockwerke, {opened:year} fertig und zeitweise das höchste Haus Hongkongs."
+    },
+    "wheel": {
+      "name": "Riesenrad von Central",
+      "fact": "{height:meter} hoch, {cabins:number} Gondeln. Es dreht sich seit {opened:month} am Hafen von Central."
+    },
+    "neon": {
+      "name": "Straße der Neonschilder",
+      "fact": "Neonschilder sind Handarbeit: Glasrohre werden über der Flamme weich und Strich für Strich gebogen."
+    },
+    "temple": {
+      "name": "Nachtmarkt Temple Street",
+      "fact": "Benannt nach dem Tin-Hau-Tempel an der Straße. Abends wird sie zum Markt unter freiem Himmel."
+    },
+    "clock": {
+      "name": "Uhrturm Tsim Sha Tsui",
+      "fact": "{opened:year} fertiggestellt, {height:meter} hoch. Er ist der letzte Rest des alten Bahnhofs von Kowloon."
+    },
+    "stars": {
+      "name": "Avenue of Stars",
+      "fact": "Seit der Neueröffnung {reopened:year} sind die Handabdrücke der Stars am Holzgeländer statt am Boden."
+    },
+    "chekung": {
+      "name": "Che-Kung-Tempel",
+      "fact": "Die heutige Haupthalle in Tai Wai stammt von {opened:year}. Gläubige drehen die Windräder für Glück."
+    },
+    "river": {
+      "name": "Shing Mun und Lek-Yuen-Brücke",
+      "fact": "Der Unterlauf war früher eine Bucht. Ab den 1970ern wurde für die neue Stadt Land gewonnen, so entstand der Kanal."
+    },
+    "pagoda": {
+      "name": "Kloster der Zehntausend Buddhas",
+      "fact": "{opened:year} fertig, mit neunstöckiger Pagode. Tatsächlich stehen hier fast {statues:number} Buddhafiguren."
+    },
+    "amah": {
+      "name": "Amah Rock",
+      "fact": "Ein natürlicher Fels auf dem Gipfel. Der Sage nach wartete hier eine Fischersfrau mit Kind, bis sie zu Stein wurde."
+    }
+  }
+}

@@ -1,0 +1,73 @@
+// 背景音樂：兩首都係即時合成，冇任何音訊檔，亦冇抽樣。
+// 合成思路移植自前作海岸版 seaSong（浪聲、撥弦和弦、木琴主音、鐘琴點綴、尾音摺返開頭做無縫循環），旋律同編曲重新寫。
+// 「海岸合成曲」每區一個版本；「順風」係季節風意象嘅原創夢幻流行，旋律、和弦次序、編曲都係為呢個遊戲寫，冇引用任何現有歌曲。
+const SR = 32000, NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+export const midi = (n) => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+const hz = (m) => 440 * 2 ** ((m - 69) / 12), CH = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], m9: [0, 3, 10, 14], 6: [0, 4, 7, 9], sus: [0, 5, 7, 10] };
+export const chord = (s) => { const [a, b] = s.split('/'), m = /^([A-G][#b]?)(.*)$/.exec(a), root = midi(m[1] + '3') % 12, bass = b ? midi(b + '3') % 12 : root; return { root, bass, tones: CH[m[2]].map((t) => root + t) }; };
+export const line = (bars) => { const out = []; let t = 0; for (const bar of bars.split('|')) for (const w of bar.trim().split(/\s+/)) { const [n, d] = w.split('/'); if (n !== '-') out.push({ t, m: midi(n), d: +d }); t += +d; } return out; };
+
+export const SCORES = {
+  central: { bpm: 108, beats: 4, lead: 'marimba', comp: 'strum', wash: 'surf', chords: 'C Am7 F G C Em7 F G Am7 F C/E G F Dm7 G C',
+    tune: 'G4/.5 C5/.5 E5/.5 G5/1.5 E5/1 | A5/1 G5/.5 E5/.5 C5/1 -/1 | A4/.5 C5/.5 F5/1 E5/.5 C5/.5 A4/1 | B4/1 D5/2 -/1 | G4/.5 C5/.5 E5/.5 G5/1 C6/.5 B5/1 | G5/1.5 E5/.5 B4/1 -/1 | C5/.5 F5/.5 A5/1 G5/.5 F5/.5 C5/1 | D5/1 B4/1 G4/1 -/1 | E5/1 A5/1.5 G5/.5 E5/1 | F5/.5 E5/.5 C5/1 A4/1 -/1 | G4/.5 C5/.5 E5/1 D5/.5 C5/.5 G4/1 | B4/.5 D5/.5 G5/2 -/1 | A5/1 F5/.5 C5/.5 F5/1 A5/1 | F5/1 D5/1 A4/1 D5/1 | G5/.5 F5/.5 D5/1 B4/1 D5/1 | C5/2 -/2' },
+  ytm: { bpm: 88, beats: 4, swing: 0.16, lead: 'vibes', comp: 'pulse', wash: 'hush', pad: 1, chords: 'Em9 Em9 Cmaj7 D Em9 Am7 Cmaj7 B7 Em G Am7 D Cmaj7 Bm7 Am7 B7',
+    tune: '-/1 B4/.5 E5/.5 G5/1.5 F#5/.5 | E5/1 D5/.5 B4/1.5 -/1 | -/1 C5/.5 E5/.5 G5/1 B5/1 | A5/1.5 F#5/.5 D5/1 -/1 | G5/.5 F#5/.5 E5/1 B4/1 -/1 | C5/.5 E5/.5 A5/1.5 G5/.5 E5/1 | G5/1 E5/1 C5/1 -/1 | B4/1 D#5/1 F#5/1.5 -/.5 | B5/1.5 A5/.5 G5/1 E5/1 | D5/1 G5/.5 B5/1.5 -/1 | A5/1 G5/.5 E5/.5 C5/1 E5/1 | F#5/1.5 D5/.5 A4/1 -/1 | E5/.5 G5/.5 B5/1 G5/.5 E5/.5 C5/1 | D5/1 F#5/1 B4/1 -/1 | C5/1 E5/.5 G5/.5 A5/1 E5/1 | D#5/1 F#5/.5 D#5/.5 B4/1 -/1' },
+  shatin: { bpm: 116, beats: 3, lead: 'flute', comp: 'pick', wash: 'surf', chords: 'G Em C D G Bm C D Em C G/B D C D G/B Em Am D Bm Em C D G G',
+    tune: 'D5/1 G5/1 B5/1 | A5/.5 G5/.5 E5/2 | G5/1 E5/1 C5/1 | D5/2 -/1 | B4/1 D5/1 G5/1 | F#5/1.5 E5/.5 D5/1 | E5/1 G5/1 C6/1 | A5/2 -/1 | B5/1 G5/1 E5/1 | C6/1.5 B5/.5 G5/1 | D5/1 G5/1 B5/1 | A5/2 F#5/1 | E5/1 G5/1 C6/1 | B5/.5 A5/.5 F#5/1 D5/1 | G5/1.5 A5/.5 B5/1 | G5/2 -/1 | C5/1 E5/1 A5/1 | F#5/1.5 G5/.5 A5/1 | B5/1 F#5/1 D5/1 | E5/2 -/1 | G5/1 E5/1 C5/1 | D5/1 F#5/1 A5/1 | G5/3 | -/3' },
+  wind: { bpm: 80, beats: 4, lead: 'voice', comp: 'ep', wash: 'breeze', pad: 2, drums: 1, chords: 'Dmaj7 C#m7 Bm7 Esus Dmaj7 C#m7 F#m7 E6 Dmaj7 C#m7 Bm7 Esus Dmaj7 E6 F#m7 Amaj7 F#m7 Dmaj7 Amaj7 E6 F#m7 Bm7 Dmaj7 Esus',
+    tune: '-/1 F#5/1 E5/.5 C#5/1.5 | B4/.5 C#5/1.5 G#4/1 -/1 | -/.5 B4/.5 D5/.5 F#5/1 E5/.5 D5/1 | E5/2.5 -/1.5 | -/1 A5/1 F#5/.5 E5/1.5 | C#5/.5 E5/1.5 B4/1 -/1 | -/.5 C#5/.5 E5/.5 A5/1 G#5/.5 E5/1 | C#5/1 B4/2 -/1 | -/1 F#5/.5 G#5/.5 A5/1 E5/1 | C#5/1 B4/.5 G#4/1.5 -/1 | -/.5 B4/.5 C#5/.5 D5/1 F#5/.5 A5/1 | B5/2 A5/1 -/1 | F#5/1.5 E5/.5 C#5/1 A4/1 | B4/1 E5/1 G#5/1 -/1 | A5/.5 G#5/.5 E5/1 C#5/2 | -/.5 C#5/.5 B4/.5 A4/1.5 -/1 | C#5/1 F#5/1 A5/1.5 G#5/.5 | F#5/2 -/.5 E5/.5 D5/1 | C#5/1 E5/1 B5/1.5 A5/.5 | G#5/2 -/2 | A5/.5 B5/.5 A5/1 F#5/1 C#5/1 | D5/1 F#5/1.5 E5/.5 D5/1 | E5/1 C#5/1 A4/1 -/.5 C#5/.5 | B4/3 -/1' },
+};
+
+/** Renders one seamless loop, a few bars at a time so no pass carries more than a handful of sounding notes. The ring-out past the last bar is folded back onto the first. */
+export async function render(id, rate = SR) {
+  const S = SCORES[id], Q = 60 / S.bpm, bars = S.chords.split(' ').length, len = bars * S.beats * Q, N = Math.round(len * rate), tail = 4, jobs = [[-1, 0, len]]; for (let b = 0; b < bars; b += 2) jobs.push([b, b * S.beats * Q, 2 * S.beats * Q]);
+  const loop = new AudioBuffer({ numberOfChannels: 2, length: N, sampleRate: rate }), out = [loop.getChannelData(0), loop.getChannelData(1)]; let pk = 0, next = 0;
+  const work = async () => { while (next < jobs.length) { const [b, from, dur] = jobs[next++], R = await part(S, Q, b, from, dur, tail, len, rate), o = Math.round(from * rate); for (const c of [0, 1]) { const a = R.getChannelData(c), d = out[c]; for (let i = 0; i < a.length; i++) d[(o + i) % N] += a[i]; } } };
+  await Promise.all([work(), work(), work()]); for (const d of out) for (let i = 0; i < N; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; } for (const d of out) for (let i = 0; i < N; i++) d[i] *= 0.78 / pk;
+  return loop;
+}
+/** Two bars of the score from bar `bar` (or, for bar -1, the wash of wind or waves under all of it). */
+function part(S, Q, bar, from, dur, tail, len, rate) {
+  const chords = S.chords.split(' ').map(chord), O = new OfflineAudioContext(2, Math.ceil((dur + tail) * rate), rate);
+  let seed = 7 + (bar + 2) * 131; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, hum = () => (rnd() - 0.5) * 0.012, at = (beat) => { const f = beat % 1; return (beat + (S.swing && Math.abs(f - 0.5) < 0.01 ? S.swing : 0)) * Q + 0.02 - from; };
+  const G = (v, to) => { const g = O.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, buf = (sec, f) => { const b = O.createBuffer(1, Math.ceil(sec * rate), rate), d = b.getChannelData(0); f(d); return b; }, noise = buf(bar < 0 ? dur + tail : 4, (d) => { for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; });
+  const out = G(1, O.destination), dry = G(1, out), room = O.createConvolver(), wet = G(S.drums ? 0.34 : 0.22, out); { const b = O.createBuffer(2, rate * 2.4 | 0, rate); for (const c of [0, 1]) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length; lp += (rnd() * 2 - 1 - lp) * (0.55 - 0.4 * t); d[i] = lp * (1 - t) ** 3.2; } } room.buffer = b; room.connect(wet); }
+  const bus = (pan, send) => { const g = G(1), p = O.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(dry); p.connect(G(send, room)); return g; };
+  const env = (g, t, a, v, d, hold = 0) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); if (hold) g.gain.setValueAtTime(v, t + a + hold); g.gain.setTargetAtTime(0, t + a + hold, d / 4); };
+  const osc = (type, f, t, dur, to, cents = 0) => { const o = O.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = cents; o.connect(to); o.start(t); o.stop(t + dur); return o; }, hiss = (t, dur, type, f, q, to) => { const s = O.createBufferSource(), b = O.createBiquadFilter(); s.buffer = noise; b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(to); s.loop = true; s.start(t, rnd() * 3); s.stop(t + dur); return b; };
+  const strings = {}, pluck = (to, t, m, v, bright = 0.5) => { // plucked string: a burst of noise going round a delay line (Karplus–Strong)
+    const b = strings[m + '/' + bright] ||= buf(1.8, (d) => { const f = hz(m), p = rate / f, n = Math.floor(p - 0.5), fr = p - 0.5 - n, L = new Float32Array(n + 1); let lp = 0, i = 0, z = 0; for (let k = 0; k <= n; k++) { lp += (rnd() * 2 - 1 - lp) * bright; L[k] = lp; } const loss = 0.5 * 0.9965 ** Math.max(1, 220 / f); for (let k = 0; k < d.length; k++) { const a = L[i], j = (i + 1) % (n + 1), c = L[j], y = a * fr + c * (1 - fr); L[i] = (y + z) * loss; z = y; d[k] = y * Math.min(1, (d.length - k) / 2000); i = j; } }), s = O.createBufferSource(); s.buffer = b; s.connect(G(v, to)); s.start(t); };
+  const V = {
+    marimba(to, t, m, v) { const f = hz(m); for (const [r, a, d] of [[1, 1, 1.1], [3.93, 0.28, 0.34], [9.6, 0.07, 0.09]]) { if (f * r > rate * 0.45) continue; const g = G(0, to); env(g, t, 0.002, v * a, d); osc('sine', f * r, t, d * 1.6, g); } const g = G(0, to); env(g, t, 0.001, v * 0.12, 0.04); hiss(t, 0.05, 'bandpass', 1500, 1, g); },
+    glock(to, t, m, v) { const f = hz(m); for (const [r, a, d] of [[1, 1, 1.8], [2.76, 0.3, 0.8], [5.4, 0.12, 0.3]]) { if (f * r > rate * 0.45) continue; const g = G(0, to); env(g, t, 0.001, v * a, d); osc('sine', f * r, t, d * 1.6, g); } },
+    vibes(to, t, m, v, d) { const f = hz(m), tr = G(1, to), L = G(0.22, tr.gain); osc('sine', 4.6, t, d + 2.2, L); for (const [r, a, q] of [[1, 1, 2.2], [4, 0.2, 0.7], [10, 0.03, 0.1]]) { if (f * r > rate * 0.45) continue; const g = G(0, tr); env(g, t, 0.004, v * a, q); osc('sine', f * r, t, q * 1.5, g); } },
+    flute(to, t, m, v, d) { const f = hz(m), g = G(0, to); env(g, t, 0.07, v, 0.22, Math.max(0, d - 0.12)); for (const [type, r, a] of [['sine', 1, 1], ['triangle', 2, 0.16], ['sine', 3, 0.06]]) { const o = osc(type, f * r, t, d + 0.6, G(a, g)), L = G(0, o.detune); L.gain.setValueAtTime(0, t); L.gain.linearRampToValueAtTime(12, t + 0.5); osc('sine', 5.2, t, d + 0.6, L); } hiss(t, d + 0.4, 'bandpass', f * 2, 1.4, G(0.1, g)); },
+    voice(to, t, m, v, d) { // a breathy synth voice: no words, just the shape of a singer
+      const f = hz(m), g = G(0, to), F = O.createBiquadFilter(); F.type = 'lowpass'; F.frequency.setValueAtTime(700, t); F.frequency.linearRampToValueAtTime(1900, t + 0.25); F.Q.value = 0.8; F.connect(g); env(g, t, 0.09, v, 0.5, Math.max(0, d - 0.1)); for (const [type, c, a] of [['triangle', 0, 0.9], ['sawtooth', 6, 0.13], ['sawtooth', -6, 0.13]]) { const o = osc(type, f, t, d + 1.2, G(a, F), c); o.frequency.setValueAtTime(f * 0.985, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09); const L = G(0, o.detune); L.gain.setValueAtTime(0, t + 0.2); L.gain.linearRampToValueAtTime(16, t + 0.9); osc('sine', 5.1, t, d + 1.2, L); } hiss(t, d + 0.5, 'bandpass', 2600, 0.7, G(0.05, g)); },
+    ep(to, t, m, v) { // electric piano by two-operator FM
+      const f = hz(m), g = G(0, to); env(g, t, 0.004, v, 2.4); const c = osc('sine', f, t, 3, g), a = G(0, c.frequency); a.gain.setValueAtTime(f * 1.5, t); a.gain.setTargetAtTime(f * 0.12, t, 0.22); osc('sine', f, t, 3, a); const h = G(0, to); env(h, t, 0.001, v * 0.16, 0.22); if (f * 14 < rate * 0.45) osc('sine', f * 14, t, 0.4, h); },
+    pad(to, t, m, v, d) { const f = hz(m), F = O.createBiquadFilter(), g = G(0, to); F.type = 'lowpass'; F.frequency.value = 1250; F.Q.value = 0.4; F.connect(g); env(g, t, 0.65, v, 1.5, Math.max(0, d - 0.65)); for (const c of [-9, 0, 8]) osc('sawtooth', f, t, d + 1.6, F, c + hum() * 200); },
+    bass(to, t, m, v, d) { const f = hz(m), g = G(0, to); env(g, t, 0.012, v, 0.5, d * 0.45); osc('sine', f, t, d + 0.7, g); osc('triangle', f, t, d + 0.7, G(0.3, g)); },
+    kick(to, t, v) { const g = G(0, to); env(g, t, 0.002, v, 0.3); const o = osc('sine', 110, t, 0.5, g); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.09); },
+    brush(to, t, v) { const g = G(0, to); env(g, t, 0.006, v, 0.24); hiss(t, 0.35, 'bandpass', 1900, 0.6, g); }, hat(to, t, v) { const g = G(0, to); env(g, t, 0.001, v, 0.06); hiss(t, 0.1, 'highpass', 8200, 0.7, g); },
+  };
+  const lead = bus(0.08, 0.6), comp = bus(-0.26, 0.4), comp2 = bus(0.3, 0.4), low = bus(0, 0.06), spark = bus(0.42, 1), kit = bus(0.04, 0.14);
+  if (bar >= 0) for (const { t, m, d } of line(S.tune)) if (t >= bar * S.beats && t < (bar + 2) * S.beats) V[S.lead](lead, at(t) + hum(), m, { marimba: 0.34, vibes: 0.24, flute: 0.17, voice: 0.22 }[S.lead] * (0.88 + rnd() * 0.2), d * Q);
+  chords.forEach((c, b) => {
+    if (bar < 0 || b < bar || b > bar + 1) return;
+    const B = b * S.beats, notes = c.tones.map((n) => { let m = 48 + n; while (m < 55) m += 12; while (m > 69) m -= 12; return m; }).sort((x, y) => x - y), bass = 36 + c.bass + (c.bass < 4 ? 12 : 0);
+    V.bass(low, at(B), bass, 0.34, Q * 1.4); if (S.beats === 4) V.bass(low, at(B + (S.drums ? 2.5 : 2)), bass + (S.drums ? 0 : 7), 0.24, Q * (S.drums ? 1 : 1.2));
+    if (S.comp === 'strum') for (const [q, v, up] of [[0, 1, 0], [1, 0.6, 0], [1.5, 0.45, 1], [2.5, 0.55, 1], [3, 0.7, 0], [3.5, 0.4, 1]]) (up ? [...notes].reverse() : notes).forEach((m, i) => pluck(i % 2 ? comp : comp2, at(B + q) + i * 0.013 + 0.004, m + 12, 0.2 * v, 0.6));
+    if (S.comp === 'pick') [0, 1, 2, 3, 2, 1].forEach((k, i) => pluck(i % 2 ? comp : comp2, at(B + i / 2) + 0.006 + hum() * 0.4, notes[k % notes.length] + (k > 2 ? 12 : 0), 0.28, 0.45));
+    if (S.comp === 'pulse') for (const q of [0, 1.5, 2.5]) notes.forEach((m, i) => V.ep(i % 2 ? comp : comp2, at(B + q) + i * 0.006, m, 0.05 * (q ? 0.75 : 1), Q));
+    if (S.comp === 'ep') for (const [q, v] of [[0, 1], [1.5, 0.6], [3, 0.5]]) notes.forEach((m, i) => V.ep(i % 2 ? comp : comp2, at(B + q) + i * 0.014, m, 0.075 * v, Q));
+    if (S.pad) notes.forEach((m, i) => V.pad(i % 2 ? comp : comp2, at(B), m + (S.pad > 1 && i > 1 ? 12 : 0), S.pad > 1 ? 0.017 : 0.013, S.beats * Q));
+    if (b % 4 === 3) [2, 2.5, 3].forEach((q, i) => V.glock(spark, at(B + q), notes[i % notes.length] + 24, 0.05)); else if (S.drums && b % 2 === 0) V.glock(spark, at(B + 3.5), notes[2] + 24, 0.03);
+    if (S.drums) { V.kick(kit, at(B), 0.5); V.kick(kit, at(B + 2.5), 0.36); for (const q of [1, 3]) V.brush(kit, at(B + q), 0.15); for (let q = 0; q < 8; q++) V.hat(kit, at(B + q / 2), q % 2 ? 0.05 : 0.028); }
+    else if (S.lead === 'vibes') { V.kick(kit, at(B), 0.3); V.brush(kit, at(B + 2), 0.07); for (let q = 0; q < 4; q++) V.hat(kit, at(B + q + 0.5), 0.022); } else for (let q = 0; q < S.beats; q++) V.hat(kit, at(B + q), 0.016);
+  });
+  if (bar < 0) { // the bed: waves for the coast, a slow breeze for the wind song
+    const [f, v, every] = { surf: [620, 0.1, 7.5], hush: [420, 0.05, 11], breeze: [520, 0.09, 12] }[S.wash], n = Math.max(1, Math.round(len / every)); for (const [pan, q] of [[-0.5, 0], [0.5, 0.37]]) { const g = bus(pan, 0.1), F = hiss(0, len + tail, 'lowpass', f, 0.5, g), K = 400, up = new Float32Array(K), fr = new Float32Array(K); for (let i = 0; i < K; i++) { const t = i / (K - 1) * (len + tail), w = 0.5 - 0.5 * Math.cos((t / len * n + q) * Math.PI * 2), fade = t < tail ? Math.sin(t / tail * Math.PI / 2) : t > len ? Math.cos((t - len) / tail * Math.PI / 2) : 1; up[i] = v * (0.35 + 0.65 * w ** 1.6) * fade; fr[i] = f * (0.7 + 1.1 * w); } g.gain.setValueCurveAtTime(up, 0, len + tail - 0.01); F.frequency.setValueCurveAtTime(fr, 0, len + tail - 0.01); }
+  }
+  return O.startRendering();
+}

@@ -1,7 +1,8 @@
 // 中西區：晴朗朝早，電車路。石板街、半山扶手電梯、國金式高樓、中環摩天輪。
-import { ID, Street, Atlas, Ground, baseMats, uvQuad, shopPainter, facadePainter, text, THREE, V, at, rng, lerp, SERIF_ } from './deps.js';
+import { ID, Street, Atlas, Ground, Mirror, mistBanks, baseMats, uvQuad, shopPainter, facadePainter, text, THREE, V, at, rng, lerp, SERIF_ } from './deps.js';
 import { row, bladeSign } from './row.js';
 import * as P from './props.js';
+import { detail, TONES } from '../atmos.js';
 const { box, cyl, ball, tube, rod, taperTube, surface } = P;
 
 const SHOPS = [
@@ -14,13 +15,13 @@ const SHOPS = [
 const SIGNS = [['塘記', '冰室'], ['鵝仔', '海味'], ['順風茶莊'], ['大嘴餅店'], ['白羽', '洋服'], ['印章', '刻字'], ['海鷗影樓'], ['老友單車'], ['跌打', '良翼'], ['翼記']];
 
 export function buildCentral() {
-  const A = new Atlas(2048), shops = SHOPS.map((d, i) => A.add(504, 316, shopPainter(d, i + 3))), facades = { tong: A.add(504, 560, facadePainter('tong', 5)), grid: A.add(504, 560, facadePainter('grid', 8)), glass: A.add(504, 560, facadePainter('glass', 2)), ribs: A.add(504, 560, facadePainter('ribs', 4)) };
+  const A = new Atlas(2048, true), shops = SHOPS.map((d, i) => A.add(504, 316, shopPainter(d, i + 3))), facades = { tong: A.add(504, 560, facadePainter('tong', 5, 0.34)), grid: A.add(504, 560, facadePainter('grid', 8, 0.36)), glass: A.add(504, 560, facadePainter('glass', 2, 0.34)), ribs: A.add(504, 560, facadePainter('ribs', 4, 0.36)) };
   const B = new Atlas(1024, false, 2048), C = ['#1f6b4f', '#b3261f', '#f0c53a', '#23364a', '#f3efe2', '#d8572a'], K = ['#f9eccb', '#ffe08a', '#23364a', '#f3efe2', '#b3261f', '#fff4dc'];
   const blades = SIGNS.map((w, i) => B.add(120, 330, (g, W, H) => { g.fillStyle = C[i % 6]; g.fillRect(0, 0, W, H); g.strokeStyle = K[i % 6]; g.lineWidth = 5; g.strokeRect(8, 8, W - 16, H - 16); const t = w.join(''); text(g, t, W / 2, H / 2 - (t.length - 1) * 36, 68, K[i % 6], { vertical: true, gap: 1.06, font: i % 2 ? SERIF_ : undefined, weight: i % 2 ? 900 : 600 }); }));
   const plate = (zh, en) => B.add(400, 118, (g, w, h) => { g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1b1b1b'; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10); text(g, en, w / 2, 34, 30, '#1b1b1b', { weight: 600 }); text(g, [...zh].join(' '), w / 2, 78, 46, '#1b1b1b', { weight: 600 }); });
   const plates = [plate('砵典乍街', 'POTTINGER STREET'), plate('電車大道', 'TRAMWAY AVENUE'), plate('半山扶梯', 'ESCALATOR LINK'), plate('海濱長廊', 'HARBOURFRONT')], road = B.add(220, 300, (g, w, h) => { g.clearRect(0, 0, w, h); text(g, '慢', w / 2, 90, 140, '#f3efe2'); text(g, 'SLOW', w / 2, 230, 74, '#f3efe2'); });
   const stop = B.add(130, 220, (g, w, h) => { g.fillStyle = '#1f6b4f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fbf3df'; g.fillRect(8, 60, w - 16, h - 70); text(g, '電車站', w / 2, 32, 34, '#fbf3df'); g.fillStyle = '#1f6b4f'; g.fillRect(38, 84, 54, 70); g.fillStyle = '#fbf3df'; g.fillRect(45, 92, 40, 20); g.fillRect(45, 118, 40, 20); text(g, 'TRAM', w / 2, 184, 28, '#1f6b4f'); });
-  const mats = baseMats({ wall: new THREE.MeshStandardMaterial({ map: A.map, vertexColors: true, roughness: 0.66, envMapIntensity: 0.8 }), sign: new THREE.MeshStandardMaterial({ map: B.map, vertexColors: true, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }) });
+  const mats = baseMats({ wall: detail(new THREE.MeshStandardMaterial({ map: A.map, emissiveMap: A.light, emissive: '#ffffff', emissiveIntensity: 0.3, vertexColors: true, roughness: 0.66, envMapIntensity: 1 }), 'wall'), sign: new THREE.MeshStandardMaterial({ map: B.map, vertexColors: true, roughness: 0.6, alphaTest: 0.4, side: THREE.DoubleSide }) });
   const st = new Street(mats), zf = -11.2;
   const goods = (f, R, w) => { const n = 3 + (R() * 3) | 0; for (let i = 0; i < n; i++) { const x = -w * 0.42 + i * 0.75; f('matte', box(0.62, 0.42, 0.55), ['#a87c4a', '#c79a5f', '#6f8fa6'][(R() * 3) | 0], at(x, 0.22, 0.75)); for (let q = 0; q < 5; q++) f('matte', ball(0.1, 6, 5), ['#e07b2e', '#d8b23c', '#6da04e', '#b3382e', '#e9d9a8'][(i + (q > 3)) % 5], at(x - 0.2 + (q % 3) * 0.2, 0.46 + (q > 2 ? 0.08 : 0), 0.66 + (q > 2 ? 0.14 : 0.02))); } };
   const signs = (f, R, w, H) => { const r = blades[(R() * blades.length) | 0], h = 2.6 + R() * 0.9; bladeSign(f, 'sign', r, h * 0.36, h, (R() - 0.5) * (w - 1.2), 5 + h / 2 + R() * 1.4, 1.15); if (H > 13 && R() < 0.4) bladeSign(f, 'sign', blades[(R() * blades.length) | 0], 1.5, 4.1, (R() - 0.5) * (w - 1.2), 12, 1.2); };
@@ -41,7 +42,11 @@ export function buildCentral() {
   slabStreet(st, shops, facades, blades); escalator(st, facades); tower(st, facades, plates); const wheel = bigWheel(st);
   { // mid-distance city and the Peak behind it
     const R2 = rng(19); for (let i = 0; i < 46; i++) { const s = i * 10.4 + R2() * 4, k = ['glass', 'ribs', 'grid', 'tong'][(R2() * 4) | 0], n = 3 + (R2() * 4) | 0, z = -44 - R2() * 26, w = 8 + R2() * 4; if ((s > 268 && s < 334) || (s > 372 && s < 452)) continue; const f = st.frame(s, 0, z), c = '#e8eef0'; f('matte', box(w, n * 9 + 4, w), '#b9c4c6', at(0, n * 4.5 + 2, -w / 2 - 0.05)); for (let t = 0; t < n; t++) f('wall', uvQuad(w, 9, facades[k]), c, at(0, 8.5 + t * 9, 0)); } }
-  const back = new THREE.Group(); ridge(back, { z: -190, h: [38, 78], c: '#7396a0', seed: 3 }); ridge(back, { z: -150, h: [16, 36], c: '#57806a', seed: 9 }); st.root.add(back);
+  const back = new THREE.Group(); ridge(back, { z: -215, h: [46, 88], c: '#6f93a0', seed: 3 }); ridge(back, { z: -165, h: [20, 42], c: '#4f7a66', seed: 9 }); st.root.add(back);
+  { // Mid-Levels: thin towers stepping up the hillside, lit windows and all
+    const R3 = rng(47), q = new P_Parts(true), b = new P_Parts(), T = ['#dfe6e2', '#ecdccb', '#cfdbe2', '#e6e2cf'], K = ['grid', 'ribs', 'glass', 'grid']; for (const L of [0, 1]) for (let i = 0; i < 44; i++) { const s = i * 10.9 + R3() * 5 + L * 5, w = 6 + R3() * 3.5, n = 3 + (R3() * 3) | 0, y = L ? 13 + R3() * 10 : 1 + R3() * 5, z = L ? -158 - R3() * 8 : -118 - R3() * 16, k = (R3() * 4) | 0, H = n * 9 + 2, c = new THREE.Color(T[k]).multiplyScalar(0.9); for (const cp of [-1, 0]) { const x = s + cp * 480; b.add(box(w, H, w), c.clone().multiplyScalar(0.8), at(x, y + H / 2 - 1, z - w / 2 - 0.05)); b.add(box(w * 0.4, 2.4, w * 0.4), c, at(x, y + H, z - w / 2)); for (let t = 0; t < n; t++) q.add(uvQuad(w, 9, facades[K[k]]), c, at(x, y + 4.5 + t * 9, z)); } }
+    const tw = new THREE.Group(); for (const [m, g] of [[mats.wall, q.geometry()], [mats.matte, b.geometry()]]) for (const k of [0, 1]) { const o = new THREE.Mesh(g, m); o.position.x = k * 480; tw.add(o); } st.root.add(tw); st.far = tw; }
+  const mist = mistBanks([[-72, 4, 420, 13, 0.3], [-116, 13, 520, 30, 0.42], [-150, 26, 620, 46, 0.4]], '#f3ece0'); st.root.add(mist.root);
   st.finish();
   /* riders on the escalator glide uphill */
   const night = false, L = (o) => P.tram(o, night), G = { body: '#1f6b4f', top: '#1a5a43', frame: '#f1e7cd', trim: '#f1e7cd', ink2: '#f1e7cd' };
@@ -49,7 +54,7 @@ export function buildCentral() {
     { z: -3.6, v: 7.2, gap: 58, cars: [L({ ...G, ad: '#f3ead0', ink: '#b3261f', text: '塘記冰室・凍檸茶', no: '88' }), P.taxi(night), L({ ...G, body: '#b3382e', top: '#8f2a22', ad: '#f5d98a', ink: '#5a2a12', text: '大嘴餅店 新鮮出爐', no: '12' }), P.minibus('#1f7a4f', '中環 ▸ 半山', night)] },
     { z: -6.2, v: 9.6, gap: 64, cars: [P.taxi(night), L({ ...G, body: '#2f6f9a', top: '#235777', ad: '#eef4f4', ink: '#23364a', text: '海鷗影樓・影靚啲', no: '36' }), P.taxi(night), P.bus({ body: '#f0e6cc', sweep: '#c8352c', text: '塘鵝巴士 環遊香港', ink: '#8a1f1c' }, night)] },
   ]);
-  const ground = new Ground({ zMin: -60, zMax: 26, paint: /* glsl */`
+  const mirror = new Mirror(0), ground = new Ground({ mirror, zMin: -60, zMax: 26, paint: /* glsl */`
     float z = g.y, n1 = gn(g*38.), n2 = gn(g*vec2(.35,1.1)), road = smoothstep(-8.02,-7.98,z)*(1.-smoothstep(2.28,2.32,z));
     vec3 asp = mix(vec3(.17,.178,.185), vec3(.215,.22,.22), n2) * (.86+.24*n1*far);
     float tr = min(abs(z+3.6), abs(z+6.2)), bed = 1.-smoothstep(.98,1.,tr);
@@ -61,11 +66,12 @@ export function buildCentral() {
     vec2 ts = vec2(.8,.4); vec2 tc = vec2(floor(g.x/ts.x+.5*mod(floor(z/ts.y),2.)), floor(z/ts.y)); float jt = max(ln(rep(g.x+.5*ts.x*mod(floor(z/ts.y),2.)+.5*ts.x,ts.x),.012), ln(rep(z+.5*ts.y,ts.y),.012));
     vec3 pav = mix(vec3(.46,.42,.38), vec3(.56,.50,.45), gh(tc)*far); pav = mix(pav, vec3(.52,.36,.30), step(.82,gh(tc+7.))*far*.5); pav *= 1.-.28*jt*far; pav *= .92+.12*n1*far;
     float tact = smoothstep(.02,.0,abs(abs(z+8.95)-.0)-.2); pav = mix(pav, vec3(.78,.62,.2)*(.85+.3*ln(rep(g.x,.1),.02)*far), tact*.9);
-    float kerb = max(ln(z+8.1,.1), ln(z-2.42,.1)); pav = mix(pav, vec3(.62,.61,.57), kerb); col = mix(pav, asp, road);` });
-  return { id: 'central', root: st.root, street: st, ground, traffic, wheel, mirror: null, hide: [],
-    look: { sky: { c: ['#e4ece6', '#b9dbe6', '#79b6dc', '#3d82c0'], sunC: '#ffe2ae', cloud: ['#ffffff', '#d6e4ea', 0.85] }, sun: V(0.42, 0.66, 0.6), sunC: '#fff0d2', sunI: 3.1, hemi: ['#cfe6f2', '#b8a88c', 0.95], fog: ['#c3dae3', 0.0036], env: 0.75, bounce: '#8d8674', exposure: 1.0 },
+    float kerb = max(ln(z+8.1,.1), ln(z-2.42,.1)); pav = mix(pav, vec3(.62,.61,.57), kerb); col = mix(pav, asp, road);
+    float pud = smoothstep(.46,.74, gn(g*vec2(.2,.55))*.7+gn(g*vec2(1.2,1.9))*.3); wet = mix(.1,.2,road) + .5*pud*road + .2*pud*(1.-road) + .5*ln(d,.04); col *= 1.-.3*pud*road;` });   // streets just washed down: the morning lies in the puddles
+  return { id: 'central', root: st.root, street: st, ground, traffic, wheel, mirror, hide: [ground.mesh], mist, mats, rake: 0.9,
+    look: TONES.dawn,
     cam: { y: 1.0 },
-    update(dt, t, dist, speed, riderZ) { st.update(dist); back.position.x = -(dist * 0.35 % 480); traffic.update(dt, speed, this.hush); ground.update(t, dist, riderZ); wheel.update(t); } };
+    update(dt, t, dist, speed, riderZ) { st.update(dist); back.position.x = -(dist * 0.35 % 480); st.far.position.x = -(dist * 0.6 % 480); mist.update(t, dist); traffic.update(dt, speed, this.hush); ground.update(t, dist, riderZ); wheel.update(t); } };
 }
 
 /** A chain of hills that tiles every 480 m. */
@@ -96,14 +102,15 @@ function slabStreet(st, shops, facades, blades) {
 /* ---------- 半山扶手電梯 ---------- */
 function escalator(st, facades) {
   const f = st.frame(172.8, 0, -11), G = '#e9ece6', S = '#7f8d8c';
+  st.mats.gloss2 ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
   const gallery = (a, b, w) => { // covered walkway between two points: floor, glass sides, barrel roof
     const d = b.clone().sub(a), len = Math.hypot(d.x, d.z), yaw = Math.atan2(d.x, d.z), pitch = -Math.atan2(d.y, len), L = d.length(), m = at(0, 0, 0).compose(a.clone().lerp(b, 0.5), new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ')), V(1, 1, 1)), p = (mat, g, c, q) => f(mat, g, c, m.clone().multiply(q || ID));
-    p('matte', box(w, 0.36, L), G, at(0, -0.18, 0)); for (const s of [-1, 1]) { p('matte', box(0.1, 0.5, L), '#c8352c', at(s * w / 2, 0.18, 0)); p('gloss', box(0.04, 0.6, L), '#a9c9cc', at(s * w / 2, 0.74, 0)); p('matte', box(0.08, 0.07, L), S, at(s * w / 2, 1.1, 0)); }
+    p('matte', box(w, 0.36, L), G, at(0, -0.18, 0)); for (const s of [-1, 1]) { p('matte', box(0.1, 0.5, L), '#c8352c', at(s * w / 2, 0.18, 0)); p('gloss2', box(0.04, 0.6, L), '#a9c9cc', at(s * w / 2, 0.74, 0)); p('matte', box(0.08, 0.07, L), S, at(s * w / 2, 1.1, 0)); }
     const n = Math.round(L / 2.2); for (let i = 0; i <= n; i++) { const z = -L / 2 + i * L / n; for (const s of [-1, 1]) p('matte', box(0.1, 2.5, 0.1), G, at(s * w / 2, 1.2, z)); p('matte', tube([V(-w / 2, 2.4, z), V(-w * 0.32, 2.95, z), V(0, 3.15, z), V(w * 0.32, 2.95, z), V(w / 2, 2.4, z)], 0.05, 14, 6), G); }
     p('gloss2', surface((u, v, q) => { const a2 = v * Math.PI; q.set(-Math.cos(a2) * (w / 2 + 0.2), 2.4 + Math.sin(a2) * 0.8, (u - 0.5) * L); }, 1, 14), '#bfe0dc'); return p; };
-  st.mats.gloss2 ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.62, side: THREE.DoubleSide });
   // Two flights zigzag up a terraced hillside, seen side-on from the street, each with birds riding up.
-  const ride = (a, b, w) => { const p = gallery(a, b, w), L = a.distanceTo(b); for (let i = 0; i < L / 0.42; i++) p('matte', box(1.15, 0.12, 0.22), i % 2 ? '#4a5354' : '#7b8586', at(0.35, 0.06, -L / 2 + i * 0.42)); for (const x of [-0.3, 1.0]) { p('matte', box(0.12, 0.8, L), '#b9c1c0', at(x, 0.4, 0)); p('matte', box(0.15, 0.07, L), '#1d2022', at(x, 0.84, 0)); } for (let i = 0; i < L / 1.9; i++) P.folk(p, P.FOLK[(i * 5 + 1) % 6], at(i % 2 ? 0.35 : -0.8, 0.12, -L / 2 + 1.1 + i * 1.9, 0, -Math.PI / 2)); };
+  const pitchOf = (a, b) => { const d = b.clone().sub(a); return Math.atan2(d.y, Math.hypot(d.x, d.z)); };   // keeps every tread level
+  const ride = (a, b, w) => { const p = gallery(a, b, w), L = a.distanceTo(b); for (let i = 0; i < L / 0.5; i++) { const z = -L / 2 + i * 0.5, q = at(0.35, 0.16, z, pitchOf(a, b)); p('matte', box(1.2, 0.3, 0.05), '#23292b', q.clone().multiply(at(0, -0.06, 0.23))); p('matte', box(1.2, 0.05, 0.44), '#8d989a', q.clone().multiply(at(0, 0.08, 0))); p('matte', box(1.2, 0.055, 0.06), '#f2c230', q.clone().multiply(at(0, 0.085, 0.21))); } for (const x of [-0.3, 1.0]) { p('matte', box(0.12, 0.8, L), '#b9c1c0', at(x, 0.4, 0)); p('matte', box(0.15, 0.07, L), '#1d2022', at(x, 0.84, 0)); } for (let i = 0; i < L / 1.9; i++) P.folk(p, P.FOLK[(i * 5 + 1) % 6], at(i % 2 ? 0.35 : -0.8, 0.12, -L / 2 + 1.1 + i * 1.9, 0, -Math.PI / 2)); };
   const T1 = 5.6, T2 = 12.4, post = (x, y, z, y0 = 0) => f('matte', cyl(0.24, 0.2, y - y0, 14), '#d9dcd5', at(x, (y + y0) / 2, z)); ride(V(-9.8, 0.5, -2.6), V(6.2, T1 + 0.5, -2.6), 2.6); gallery(V(6.2, T1 + 0.5, -2.6), V(9.6, T1 + 0.5, -2.6), 2.6); gallery(V(8.4, T1 + 0.5, -3.6), V(8.4, T1 + 0.5, -8.6), 2.4); ride(V(8.0, T1 + 0.5, -9.6), V(-7.6, T2 + 0.4, -9.6), 2.6); gallery(V(-7.6, T2 + 0.4, -9.6), V(-11, T2 + 0.4, -9.6), 2.6);
   for (const [x, y] of [[-5, 2.2], [0.4, 4.1], [5.6, 5.9], [9, 5.9]]) post(x, y, -2.6); for (const [x, y] of [[4, 7.8], [-1.4, 10], [-6.6, 12.2]]) post(x, y, -9.6, T1);
   // Stone retaining walls with a banyan gripping the masonry, plus the old steps alongside.
@@ -116,11 +123,11 @@ function escalator(st, facades) {
 }
 /* ---------- 國金式高樓 ---------- */
 function tower(st, facades) {
-  const f = st.frame(302, 0, -112, 0, 0.94), c = '#f4fafa', tier = (w, y0, y1) => { const h = y1 - y0, n = Math.max(1, Math.round(h / 9)); f('matte', box(w - 0.1, h, w - 0.1), '#9fb9bf', at(0, y0 + h / 2, 0)); for (let q = 0; q < 4; q++) for (let t = 0; t < n; t++) for (const k of [-0.5, 0.5]) f('wall', uvQuad(w / 2, h / n, facades.glass), c, at(0, 0, 0, 0, q * Math.PI / 2).multiply(at(k * w / 2, y0 + (t + 0.5) * h / n, w / 2 + 0.01))); for (let q = 0; q < 4; q++) for (const x of [-w / 2, -w / 4, 0, w / 4, w / 2]) f('matte', box(0.22, h, 0.22), '#e8f0ee', at(0, 0, 0, 0, q * Math.PI / 2).multiply(at(x, y0 + h / 2, w / 2 + 0.06))); };
+  const f = st.frame(302, 0, -104, 0, 0.96), c = '#5c8598', tier = (w, y0, y1) => { const h = y1 - y0, n = Math.max(1, Math.round(h / 9)); f('matte', box(w - 0.1, h, w - 0.1), '#54717e', at(0, y0 + h / 2, 0)); for (let q = 0; q < 4; q++) for (let t = 0; t < n; t++) for (const k of [-0.5, 0.5]) f('wall', uvQuad(w / 2, h / n, facades.glass), c, at(0, 0, 0, 0, q * Math.PI / 2).multiply(at(k * w / 2, y0 + (t + 0.5) * h / n, w / 2 + 0.01))); for (let q = 0; q < 4; q++) for (const x of [-w / 2, -w / 4, 0, w / 4, w / 2]) f('matte', box(0.3, h, 0.3), '#d3e2e6', at(0, 0, 0, 0, q * Math.PI / 2).multiply(at(x, y0 + h / 2, w / 2 + 0.06))); };
   tier(13.5, 0, 18); tier(12.4, 18, 33); tier(11.2, 33, 43); tier(9.8, 43, 49); // tapering shaft with set-backs
-  for (let q = 0; q < 4; q++) for (let i = 0; i < 7; i++) { const x = (i / 6 - 0.5) * 9.4, h = 5.4 - Math.abs(i - 3) * 0.75; f('matte', taperTube([V(x, 48.4, 5.0), V(x * 0.98, 50.5, 5.15), V(x * 0.86, 48.8 + h, 4.1)], (t) => lerp(0.34, 0.12, t), 10, 6), '#f3f8f6', at(0, 0, 0, 0, q * Math.PI / 2)); } // the crown of claws
-  f('matte', box(7.4, 3, 7.4), '#c3d6d8', at(0, 50, 0));
-  const g = st.frame(283, 0, -92), w = 10; for (let t = 0; t < 3; t++) for (let q = 0; q < 4; q++) g('wall', uvQuad(w, 9, facades.glass), '#eef6f4', at(0, 4.5 + t * 9, 0, 0, q * Math.PI / 2).multiply(at(0, 0, w / 2))); g('matte', box(w - 0.1, 28.5, w - 0.1), '#9fb9bf', at(0, 14.2, 0));
+  for (let q = 0; q < 4; q++) for (let i = 0; i < 7; i++) { const x = (i / 6 - 0.5) * 9.4, h = 5.4 - Math.abs(i - 3) * 0.75; f('matte', taperTube([V(x, 48.4, 5.0), V(x * 0.98, 50.5, 5.15), V(x * 0.86, 48.8 + h, 4.1)], (t) => lerp(0.42, 0.16, t), 10, 6), '#e3eef0', at(0, 0, 0, 0, q * Math.PI / 2)); } // the crown of claws
+  f('matte', box(7.4, 3, 7.4), '#47626e', at(0, 50, 0)); for (const [w, y] of [[14, 18], [12.9, 33], [11.7, 43], [10.4, 49]]) f('matte', box(w, 0.7, w), '#c4d6da', at(0, y, 0));
+  const g = st.frame(283, 0, -92), w = 10; for (let t = 0; t < 3; t++) for (let q = 0; q < 4; q++) g('wall', uvQuad(w, 9, facades.glass), '#64899a', at(0, 4.5 + t * 9, 0, 0, q * Math.PI / 2).multiply(at(0, 0, w / 2))); g('matte', box(w - 0.1, 28.5, w - 0.1), '#587684', at(0, 14.2, 0));
   // Podium and plaza.
   const p = st.frame(302, 0, -40); p('matte', box(38, 5.5, 14), '#dfe5e1', at(0, 2.75, -6)); for (let i = 0; i < 12; i++) { p('gloss', box(2.5, 3.8, 0.1), '#7fa3ad', at(-16.5 + i * 3, 2.3, 1.06)); } p('matte', box(39, 0.5, 15), '#f3f5f0', at(0, 5.6, -6)); for (let i = 0; i < 9; i++) P.bush(p, i, 3, ['#5d9350', '#79ab58']), void 0; for (let i = 0; i < 8; i++) P.tree(st.frame(284.5 + i * 5, 0, i % 2 ? -22 : -30), i + 50, { h: 4.6, r: 1.6 }); for (let i = 0; i < 5; i++) P.palm(st.frame(286 + i * 8, 0, -14), i, 5.2); for (let i = 0; i < 4; i++) P.bench(st.frame(288 + i * 9, 0, -12.6, Math.PI)); for (let i = 0; i < 9; i++) P.folk(st.frame(285 + i * 4.1, 0, -15 - (i * 7) % 11, i * 2.1), P.FOLK[i % 6]);
   const q = st.frame(318, 0, -15); q('matte', cyl(2.6, 2.4, 0.5, 24), '#d5d9d2', at(0, 0.25, 0)); q('gloss', cyl(2.2, 2.2, 0.1, 24), '#7fb6c4', at(0, 0.5, 0)); q('metal', new THREE.TorusGeometry(0.9, 0.16, 10, 32), '#d9b25a', at(0, 1.7, 0, 0, 0.5)); q('metal', cyl(0.1, 0.1, 0.6, 10), '#d9b25a', at(0, 0.7, 0));

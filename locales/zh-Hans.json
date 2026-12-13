@@ -1,0 +1,256 @@
+{
+  "$meta": {
+    "name": "简体中文",
+    "tag": "zh-Hans",
+    "dir": "ltr",
+    "match": [
+      "zh"
+    ],
+    "fallback": [
+      "zh-Hant",
+      "en"
+    ],
+    "order": 2
+  },
+  "app": {
+    "title": "塘鹅环游香港",
+    "small": "PELICAN ROUND HONG KONG",
+    "loading": "正在整理自行车，请稍等…",
+    "noWebGL": "这台设备或浏览器无法启用 WebGL，因此显示不了 3D 画面。请换个浏览器试试。",
+    "going": "正在前往{district}…",
+    "canvas": "塘鹅骑自行车游香港的 3D 画面"
+  },
+  "menu": {
+    "language": "语言",
+    "tabChoose": "选择",
+    "tabColours": "调色",
+    "tabSound": "声音",
+    "where": "去哪一区",
+    "who": "谁来骑",
+    "which": "骑哪辆",
+    "summary": "{rider}骑 {bike}，去{district}。",
+    "story": "故事：{story}",
+    "go": "出发！"
+  },
+  "hud": {
+    "change": "重选",
+    "stamps": "打卡",
+    "collected": "已打卡",
+    "notYet": "未打卡",
+    "passing": "正在经过：",
+    "next": "下一个：",
+    "distance": "{place}，{distance:meter}",
+    "camera": "镜头",
+    "side": "侧面",
+    "rear": "后面",
+    "front": "前面",
+    "speed": "车速",
+    "pause": "暂停",
+    "resume": "继续",
+    "close": "收起",
+    "stampTop": "到此",
+    "stampBottom": "一游",
+    "kmh": "km/h"
+  },
+  "palette": {
+    "presets": "现成配色",
+    "custom": "自己调",
+    "frame": "车架",
+    "accent": "车身配色",
+    "time": "场景色调",
+    "tone": {
+      "auto": "原本",
+      "dawn": "早晨",
+      "dusk": "黄昏",
+      "night": "夜晚"
+    },
+    "set": {
+      "own": "原色",
+      "coast": "海岸",
+      "mint": "薄荷早晨",
+      "sunset": "日落",
+      "neon": "霓虹夜",
+      "tea": "奶茶"
+    },
+    "undo": "还原",
+    "undoAll": "全部还原",
+    "part": {
+      "cap": "帽子",
+      "scarf": "围巾",
+      "kerchief": "头巾",
+      "strap": "相机带",
+      "helmet": "头盔",
+      "chin": "头盔带",
+      "flatcap": "扁帽",
+      "towel": "毛巾条纹"
+    },
+    "warn": "{item}偏离了{rider}的标志色，可能认不出来。",
+    "warnAs": "{item}偏离了{rider}的标志色，看起来像{other}。",
+    "warnFix": "用回标志色",
+    "code": "配色代码",
+    "copy": "复制",
+    "copied": "已复制",
+    "paste": "粘贴朋友的代码",
+    "apply": "套用",
+    "codeOk": "已套用。",
+    "codeBad": "这不是配色代码。正确格式："
+  },
+  "sound": {
+    "music": "音乐",
+    "bgm": {
+      "none": "静音",
+      "coast": "海岸合成曲",
+      "wind": "顺风（季候风式原创曲）",
+      "yt": "我的 YouTube 歌单"
+    },
+    "making": "正在合成音乐…",
+    "tap": "点一下画面就开始播放。",
+    "noAudio": "这个浏览器无法播放声音。",
+    "ytLabel": "YouTube 播放列表链接",
+    "ytPlay": "播放",
+    "ytStop": "停止",
+    "ytNote": "按“播放”后才会连接 YouTube。列表须为公开或不公开列出，私人列表无法播放。",
+    "ytBad": "这不是播放列表链接，里面要有 list=。",
+    "ytFile": "你正在直接打开文件，YouTube 可能显示错误 153。放到网址上播放才稳定。",
+    "ytOpen": "在 YouTube 打开",
+    "effects": "音效",
+    "fx": {
+      "wind": "风声",
+      "pedal": "踏板声",
+      "chain": "链条声",
+      "street": "街声"
+    }
+  },
+  "settings": {
+    "reset": "重置偏好",
+    "resetSure": "再按一次就重置",
+    "resetNote": "选择只保存在这台设备。重置不会清除打卡徽章。"
+  },
+  "district": {
+    "central": {
+      "name": "中西区",
+      "mood": "早晨电车路",
+      "story": "石板街的约会"
+    },
+    "ytm": {
+      "name": "油尖旺",
+      "mood": "入夜霓虹街",
+      "story": "夜市寻宝"
+    },
+    "shatin": {
+      "name": "沙田",
+      "mood": "午后城门河",
+      "story": "城门河家庭日"
+    }
+  },
+  "rider": {
+    "tong": {
+      "name": "阿塘",
+      "role": "主角"
+    },
+    "ou": {
+      "name": "小鸥",
+      "role": "女朋友"
+    },
+    "mui": {
+      "name": "塘妹",
+      "role": "妹妹"
+    },
+    "suk": {
+      "name": "塘叔",
+      "role": "爸爸"
+    },
+    "george": {
+      "name": "George",
+      "role": "海边朋友"
+    }
+  },
+  "bike": {
+    "road": {
+      "name": "Road Bike",
+      "note": "公路车"
+    },
+    "mtb": {
+      "name": "Mountain Bike",
+      "note": "山地车"
+    },
+    "dahon": {
+      "name": "Dahon 式",
+      "note": "20 寸折叠车"
+    },
+    "brompton": {
+      "name": "Brompton 式",
+      "note": "16 寸小轮车"
+    },
+    "birdy": {
+      "name": "Birdy 式",
+      "note": "18 寸全避震折叠车"
+    },
+    "moulton": {
+      "name": "Alex Moulton 式",
+      "note": "桁架小轮车"
+    },
+    "strida": {
+      "name": "Strida 式",
+      "note": "A 字折叠车"
+    },
+    "reach": {
+      "name": "Pacific Reach 式",
+      "note": "20 寸后避震"
+    },
+    "vintage": {
+      "name": "复古车",
+      "note": "皮座藤篮城市车"
+    }
+  },
+  "mark": {
+    "slab": {
+      "name": "石板街",
+      "fact": "正式名称是砵典乍街，以香港首任总督命名；石板铺得高低不平，是为了方便行走和雨天排水。"
+    },
+    "escalator": {
+      "name": "半山扶手电梯",
+      "fact": "{opened:year}启用，全长超过 {length:meter}，由中环一路爬升 {rise:meter}到半山。"
+    },
+    "tower": {
+      "name": "国金式高楼",
+      "fact": "原型国金二期楼高 {floors:number} 层，{opened:year}落成，曾是全港最高的大厦。"
+    },
+    "wheel": {
+      "name": "中环摩天轮",
+      "fact": "高 {height:meter}，有 {cabins:number} 个车厢，{opened:month}开始在中环海滨转动。"
+    },
+    "neon": {
+      "name": "霓虹招牌街",
+      "fact": "霓虹招牌是师傅用火烧软玻璃管，一笔一画弯出来的手艺。"
+    },
+    "temple": {
+      "name": "庙街夜市",
+      "fact": "庙街因街上的天后庙而得名，入夜就变成露天市集。"
+    },
+    "clock": {
+      "name": "尖沙咀钟楼",
+      "fact": "{opened:year}落成，高 {height:meter}，是旧尖沙咀火车总站唯一保留下来的建筑。"
+    },
+    "stars": {
+      "name": "星光大道",
+      "fact": "{reopened:year}重开后，影星手印由地面搬到了海边的木扶手上。"
+    },
+    "chekung": {
+      "name": "车公庙",
+      "fact": "大围车公庙现在的主殿 {opened:year}落成；善信会转动庙内的风车祈求好运。"
+    },
+    "river": {
+      "name": "城门河・沥源桥",
+      "fact": "城门河下游以前是沙田海，七十年代起填海发展新市镇才变成河道。"
+    },
+    "pagoda": {
+      "name": "万佛寺",
+      "fact": "{opened:year}建成，有座九层高的万佛塔；寺内佛像其实接近 {statues:number} 尊。"
+    },
+    "amah": {
+      "name": "望夫石",
+      "fact": "山顶的天然大石，传说是渔夫的妻子背着孩子，天天等丈夫归来而化成。"
+    }
+  }
+}

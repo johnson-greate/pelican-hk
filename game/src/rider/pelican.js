@@ -1,9 +1,10 @@
 // 一隻塘鵝車手：由 characters/roster.js 嘅參數砌出嚟，再按單車俾嘅握把同腳踏位置自動適配。
 import * as THREE from 'three';
-import { V, lerp, clamp, smooth, rng, Parts, at, tube } from '../util.js';
+import { V, lerp, clamp, smooth, rng, Parts, at, dispose } from '../util.js';
 import { Anatomy, surfaceNets, PIVOT, THIGH, SHIN, ANKLE } from './anatomy.js';
 import { C, featherMaterial, featherGeo, wingGeometry, tipGeometry, WRIST, bill, footGeometry, thighGeometry, shinGeometry } from './parts.js';
 import * as wear from './wear.js';
+import { GRIP_R } from '../bikes/frames.js';
 
 /* ---------- small verlet ribbon: scarf tails, kerchief tails ---------- */
 class Ribbon {
@@ -41,7 +42,7 @@ class Ribbon {
 }
 
 export class Pelican {
-  constructor(spec) {
+  constructor(spec, tint) {
     this.spec = spec; const A = this.A = new Anatomy(spec.shape), pl = spec.plumage, hd = spec.shape.head, { HEAD, HR, neck, sdf, grad } = A, has = (k) => spec.wear.includes(k);
     const root = this.root = new THREE.Group(); root.scale.setScalar(spec.scale);
     this.sway = new THREE.Group(); this.sway.position.copy(PIVOT); root.add(this.sway);
@@ -81,9 +82,9 @@ export class Pelican {
 
     /* ----- contour feathers ----- */
     {
-      const R = rng(11), list = [], p = V(), n = V(), flow = V(), X = V(), Y = V(), tn = V(), cell = new Map(), key = (q, i, j, k) => `${Math.floor(q.x / 0.06) + i},${Math.floor(q.y / 0.06) + j},${Math.floor(q.z / 0.06) + k}`, top = 1.24 + 0.13 * spec.shape.neck[1], collar = has('scarf') || has('towel');
+      const R = rng(11), list = [], p = V(), n = V(), flow = V(), X = V(), Y = V(), tn = V(), cell = new Map(), key = (q, i, j, k) => `${Math.floor(q.x / 0.06) + i},${Math.floor(q.y / 0.06) + j},${Math.floor(q.z / 0.06) + k}`, top = 1.24 + 0.13 * spec.shape.neck[1], collar = has('scarf') || has('towel'), pack = has('pack') ? A.surface(V(-0.75, 1.2, 0), V(1, 0, 0)) : null;
       for (let tries = 0; tries < 22000; tries++) {
-        const i = Math.floor(R() * N); p.fromArray(pos, i * 3); n.fromArray(nor, i * 3); if (p.y > top || p.y < 0.8 || (collar && p.y > 1.27 - p.x * 0.25)) continue;
+        const i = Math.floor(R() * N); p.fromArray(pos, i * 3); n.fromArray(nor, i * 3); if (p.y > top || p.y < 0.8 || (collar && p.y > 1.27 - p.x * 0.25) || (pack && p.x < -0.1 && Math.hypot(p.y - pack.y, p.z) < 0.09)) continue;
         const front = smooth(0.12, 0.75, n.x * 0.9 - n.y * 0.25), gap = lerp(0.034, 0.05, front); let ok = true;
         for (let a = -1; a < 2 && ok; a++) for (let b = -1; b < 2 && ok; b++) for (let d = -1; d < 2 && ok; d++) for (const q of cell.get(key(p, a, b, d)) || []) if (q.distanceToSquared(p) < gap * gap) { ok = false; break; }
         if (!ok) continue; const k0 = key(p, 0, 0, 0); (cell.get(k0) || cell.set(k0, []).get(k0)).push(p.clone());
@@ -108,15 +109,16 @@ export class Pelican {
     /* ----- bill, eyes ----- */
     const bg = bill(spec.shape, spec.bill), bl = this.bill = new THREE.Group(); bl.position.set(0.108 * hd, -0.016 * hd, 0); bl.rotation.z = -0.27; head.add(bl);
     add(bg.upper, skinMat, bl); const jaw = this.jaw = new THREE.Group(); jaw.position.set(-0.02, -0.012, 0); bl.add(jaw); add(bg.lower, skinMat, jaw); this.pouch = add(bg.pouch, softMat, jaw);
-    const dark = new THREE.MeshStandardMaterial({ color: '#2a1710', roughness: 0.12, envMapIntensity: 1.1 }), iris = new THREE.MeshStandardMaterial({ color: '#7a4020', roughness: 0.3 }), hi = new THREE.MeshBasicMaterial({ color: '#fffaf0' }), ringM = new THREE.MeshStandardMaterial({ color: K.skin.clone().lerp(C(spec.bill.mid), 0.55), roughness: 0.6 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#2a1710', roughness: 0.12, envMapIntensity: 1.1 }), iris = new THREE.MeshStandardMaterial({ color: '#7a4020', roughness: 0.3 }), hi = new THREE.MeshBasicMaterial({ color: '#fffaf0' }), white = new THREE.MeshStandardMaterial({ color: '#fffdf6', roughness: 0.22 }), ringM = new THREE.MeshStandardMaterial({ color: K.skin.clone().lerp(C(spec.bill.mid), 0.55), roughness: 0.6 });
     const lidMat = featherMaterial({ side: THREE.DoubleSide }), eyes = []; this.lids = [];
     for (const s of [-1, 1]) {
       const dir = V(0.6, -0.11, s).normalize(), q = HEAD.clone(), en = V(); for (let k = 0; k < 30; k++) q.addScaledVector(dir, -sdf(q.x, q.y, q.z) * 0.8);
       grad(q.x, q.y, q.z, en).normalize(); en.y *= 0.4; en.normalize();
       const f = new THREE.Group(), e = spec.shape.eye; f.position.copy(q).sub(HEAD).addScaledVector(en, -0.0055); f.lookAt(en.clone().add(f.position)); f.scale.setScalar(e); head.add(f); eyes.push(f);
       const ring = add(new THREE.TorusGeometry(0.0315, 0.0046, 8, 28), ringM, f); ring.position.z = 0.0055; ring.scale.z = 0.7;
-      add(new THREE.SphereGeometry(0.031, 24, 18), iris, f).scale.z = 0.62; const pup = add(new THREE.SphereGeometry(0.0262, 24, 18), dark, f); pup.scale.z = 0.62; pup.position.set(0.002 * s, 0, 0.0055);
-      for (const [r, x, y, z] of [[0.0078, 0.0095, 0.0115, 0.0185], [0.0036, -0.009, -0.0095, 0.0195]]) { const h = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), hi); h.position.set(x * s, y, z); h.scale.z = 0.5; f.add(h); }
+      add(new THREE.SphereGeometry(0.031, 24, 18), spec.shape.sclera ? white : iris, f).scale.z = 0.62; const pup = add(new THREE.SphereGeometry(spec.shape.sclera ? 0.0165 : 0.0262, 24, 18), dark, f); pup.scale.z = 0.62; pup.position.set(0.002 * s, 0, 0.0055);
+      if (spec.shape.sclera) { const ir = add(new THREE.SphereGeometry(0.0232, 24, 18), iris, f); ir.scale.z = 0.62; ir.position.set(s * 0.003, -0.0005, 0.0062); pup.position.set(s * 0.0034, -0.0005, 0.012); }
+      for (const [r, x, y, z] of (spec.shape.sclera ? [[0.0062, 0.0095, 0.0085, 0.0208], [0.0028, -0.004, -0.0085, 0.0215]] : [[0.0078, 0.0095, 0.0115, 0.0185], [0.0036, -0.009, -0.0095, 0.0195]])) { const h = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), hi); h.position.set(x * s, y, z); h.scale.z = 0.5; f.add(h); }
       const lg = new THREE.SphereGeometry(0.0335, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2); lg.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: lg.attributes.position.count }, () => K.skin.toArray()).flat(), 3));
       const lid = add(lg, lidMat, f); lid.scale.z = 0.72; lid.castShadow = false; this.lids.push(lid);
       if (has('lashes')) { const p = new Parts(); for (let i = 0; i < 4; i++) { const a = 1.2 + i * 0.36, x = -s * -Math.cos(a), o = V(x * 0.031, Math.sin(a) * 0.031, 0.011), d = V(x * 0.75, Math.sin(a) * 0.7, 0.5).normalize(); p.add(new THREE.ConeGeometry(0.0026, 0.026, 6), '#2a1710', new THREE.Matrix4().compose(o.addScaledVector(d, 0.011), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d), V(1, 1, 1))); } f.add(p.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }))); }
@@ -134,22 +136,7 @@ export class Pelican {
     }
     if (has('brows')) { const rows = [], W = C('#f4f1ea'); for (const f of eyes) { f.updateMatrix(); const s = Math.sign(f.position.z); for (let i = 0; i < 5; i++) { const o = V(s * (0.03 - i * 0.015), 0.05 + 0.004 * Math.sin(i), 0.012).applyMatrix4(f.matrix); rows.push([o, V(-0.85, 0.22 - i * 0.09, s * 0.42), V(0.1, 0.5, s), 0.06 + 0.006 * (i % 2), 0.024, W]); } } head.add(plumes(rows)); }
 
-    /* ----- outfit ----- */
-    this.ribbons = [];
-    if (has('cap')) head.add(wear.cap(A, hd));
-    if (has('helmet')) { head.add(wear.helmet(A, hd)); const g2 = wear.chinStrap(A, hd).mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); g2.position.copy(HEAD).negate(); head.add(g2); }
-    if (has('flatcap')) head.add(wear.flatcap(A, hd));
-    if (has('glasses')) head.add(wear.glasses(A, eyes, hd));
-    if (has('camera')) body.add(wear.camera(A));
-    if (has('kerchief')) { const k = wear.kerchief(A, hd); head.add(k); const mat = wear.tailMaterial('kerchief'); for (const [len, ph] of [[0.25, 1], [0.2, -1]]) this.ribbons.push({ r: new Ribbon(mat, V(), { len, width: 0.07, phase: ph, n: 9, light: 0.9 }), par: head, at: k.userData.knot }); }
-    if (has('scarf')) {
-      const o = onBone(1), kp = neck.getPoint(0.3), kt = neck.getTangent(0.3), knot = kp.clone().add(V(-kt.y, kt.x, 0).multiplyScalar(A.neckR(0.3) + 0.012)).add(V(0, 0, 0.03)); o.add(wear.wrapCloth(A, { t0: 0.215, t1: 0.325, hi: '#cf2a2c', lo: '#a81d24' }));
-      const km = add(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: '#cf2a2c', roughness: 0.86 }), o); km.position.copy(knot); km.scale.set(0.021, 0.028, 0.026);
-      const mat = wear.tailMaterial('scarf'); for (const [len, width, phase] of [[0.64, 0.125, 1], [0.5, 0.115, -1]]) this.ribbons.push({ r: new Ribbon(mat, knot, { len, width, phase }), par: o, at: knot });
-    }
-    if (has('towel')) { onBone(1).add(wear.wrapCloth(A, { t0: 0.17, t1: 0.3, hi: '#fbf8ef', lo: '#cfc8b8', rib: 150, thick: 1.5, stripe: '#cf3b34' })); body.add(wear.towelEnds(A)); }
-    this.ribbons.forEach(({ r }) => { r.mesh.userData.sim = true; root.add(r.mesh); });
-
+    this._dress = { has, onBone, eyes, hd, neck }; this.dress(tint);
     /* ----- legs ----- */
     const tg = thighGeometry(spec.shape.thigh, pl), shg = shinGeometry(spec.bill), ftg = footGeometry(spec.bill), legMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, envMapIntensity: 0.7 });
     this.legs = [1, -1].map((s) => ({ s, hip: V(A.hip.x, A.hip.y, s * A.hip.z), thigh: add(tg, fm2, root), shin: add(shg, legMat, root), foot: add(ftg, legMat, root), knee: V() }));
@@ -157,6 +144,29 @@ export class Pelican {
     this.look = V(); this.lookT = V(); this.nextLook = 1.5; this.nextBlink = 2; this.blink = 0; this.nextGape = 5; this.gape = 0; this.R = rng(77);
     this._v = Array.from({ length: 8 }, () => V()); this._m = new THREE.Matrix4(); this._inv = new THREE.Matrix4(); this._bi = new THREE.Matrix4();
   }
+
+  /** Hat, neckwear and kit. tint = { hat, wrap } from the colour palette; leave it out for the character's own colours. */
+  dress(tint = {}) {
+    for (const o of this.kit || []) { o.parent?.remove(o); dispose(o); }
+    const { spec, A, head, body, _add: add } = this, { has, onBone, eyes, hd, neck } = this._dress, { HEAD } = A, kit = this.kit = [], put = (par, o) => { par.add(o); kit.push(o); return o; }, hat = tint.hat || spec.tint.hat, wrap = tint.wrap || spec.tint.wrap, lo = (h) => C(h).multiplyScalar(0.7);
+    this.ribbons = [];
+    if (has('cap')) put(head, wear.cap(A, hd, hat, spec.tape));
+    if (has('helmet')) { put(head, wear.helmet(A, hd, hat)); const g2 = wear.chinStrap(A, hd, wrap).mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 })); g2.position.copy(HEAD).negate(); put(head, g2); }
+    if (has('flatcap')) put(head, wear.flatcap(A, hd, hat));
+    if (has('glasses')) put(head, wear.glasses(A, eyes, hd));
+    if (has('shades')) put(head, wear.shades(A, hd)); if (has('pack')) { const b = wear.backpack(A, spec.color); this.hull = b.userData.hull; put(body, b); }
+    if (has('camera')) put(body, wear.camera(A, wrap));
+    if (has('kerchief')) { const k = wear.kerchief(A, hd, hat); put(head, k); const mat = wear.tailMaterial('kerchief', hat); for (const [len, ph] of [[0.25, 1], [0.2, -1]]) this.ribbons.push({ r: new Ribbon(mat, V(), { len, width: 0.07, phase: ph, n: 9, light: 0.9 }), par: head, at: k.userData.knot }); }
+    if (has('scarf')) {
+      const o = onBone(1), kp = neck.getPoint(0.3), kt = neck.getTangent(0.3), knot = kp.clone().add(V(-kt.y, kt.x, 0).multiplyScalar(A.neckR(0.3) + 0.012)).add(V(0, 0, 0.03)); put(o, wear.wrapCloth(A, { t0: 0.215, t1: 0.325, hi: wrap, lo: lo(wrap) }));
+      const km = add(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: wrap, roughness: 0.86 }), o); km.position.copy(knot); km.scale.set(0.021, 0.028, 0.026);
+      const mat = wear.tailMaterial('scarf', wrap); for (const [len, width, phase] of (spec.tails || [[0.64, 0.125, 1], [0.5, 0.115, -1]])) this.ribbons.push({ r: new Ribbon(mat, knot, { len, width, phase }), par: o, at: knot });
+    }
+    if (has('towel')) { put(onBone(1), wear.wrapCloth(A, { t0: 0.17, t1: 0.3, hi: '#fbf8ef', lo: '#cfc8b8', rib: 150, thick: 1.5, stripe: wrap })); put(body, wear.towelEnds(A, wrap)); }
+    this.ribbons.forEach(({ r }) => { r.mesh.userData.sim = true; put(this.root, r.mesh); });
+    if (this.lastBike) this.settle();
+  }
+  settle() { this.ribbons.forEach(({ r }) => { r.p.forEach((p, i) => { p.set(-0.3 - i * r.seg, 1.4, 0); r.q[i].copy(p); }); }); }
 
   /** Shoulder position in bike space for a given saddle point and torso lean. Used by the bike to place its bars. */
   static shoulderAt(spec, A, seat, lean) { const r = A.shoulder.clone().sub(PIVOT).applyAxisAngle(V(0, 0, 1), -lean).multiplyScalar(spec.scale); return r.add(seat); }
@@ -167,9 +177,9 @@ export class Pelican {
     for (const w of this.wings) { w.w.geometry.dispose(); w.f.geometry.dispose(); this.root.remove(w.w, w.f); }
     const kind = bike.gripKind, wr = WRIST[kind], mirror = new THREE.Matrix4().makeScale(1, 1, -1), a = V(), b = V(), mirX = new THREE.Matrix4().makeScale(-1, 1, 1);
     const g = bike.gripPts[0]; a.copy(Pelican.shoulderAt(this.spec, this.A, bike.seat, this.lean)); b.copy(wr).multiplyScalar(k).applyQuaternion(g.q).add(g.c); this.L = a.distanceTo(b) / k;
-    const wg = wingGeometry(this.L, this.spec.plumage), tg = tipGeometry(kind, 0.0165 / k, this.spec.plumage, k), mir = (geo, m) => new Parts().add(geo, null, m).geometry();
+    const wg = wingGeometry(this.L, this.spec.plumage), tg = tipGeometry(kind, GRIP_R / k, this.spec.plumage, k), mir = (geo, m) => new Parts().add(geo, null, m).geometry();
     this.wings = [1, -1].map((s) => ({ s, wr: V(wr.x * s, wr.y, wr.z), w: this._add(s > 0 ? wg : mir(wg, mirror), this.fm2, this.root), f: this._add(s > 0 ? tg : mir(tg, mirX), this.fm2, this.root), shoulder: V(this.A.shoulder.x, this.A.shoulder.y, s * this.A.shoulder.z) }));
-    this.ribbons.forEach(({ r }) => { r.p.forEach((p, i) => { p.set(-0.3 - i * r.seg, 1.4, 0); r.q[i].copy(p); }); });
+    this.lastBike = bike; this.settle();
   }
 
   /** s: { dt, time, crank, speed, pedals:[{pos,pitch}x2], grips:[{pos,quat}x2], view, poi } – pedals and grips in bike space. */
@@ -182,7 +192,7 @@ export class Pelican {
     if ((this.nextLook -= dt) < 0) {
       const r = this.R; this.nextLook = 1.6 + r() * 2.8; const k = r();
       if (s.poi && k < 0.75) this.lookT.set(0.08 * (r() - 0.5), s.view === 'side' ? 0.28 + r() * 0.25 : 0.5 + r() * 0.35, 0.2 * r());           // toward the landmark on the left
-      else if (s.view === 'front') this.lookT.set(0.1 * (r() - 0.5), 0.04 + r() * 0.42, 0.12 * (r() - 0.3));
+      else if (s.view === 'front') this.lookT.set(0.1 * (r() - 0.5), 0.42 + r() * 0.3, 0.1 * (r() - 0.3));   // three-quarter face: the long bill never points straight down the lens
       else if (k < 0.34) this.lookT.set(0, (r() - 0.5) * 0.16, (r() - 0.5) * 0.12);
       else if (s.view === 'rear' && k < 0.86) this.lookT.set(0.08 * (r() - 0.5), -(0.55 + r() * 0.4), 0.08 * r());
       else if (k < 0.72) this.lookT.set(0.1 * (r() - 0.5), -(0.25 + r() * 0.35), 0.1 * r());
@@ -216,7 +226,7 @@ export class Pelican {
     /* cloth */
     if (this.ribbons.length) {
       const bm = this._m.copy(inv).multiply(this.body.matrixWorld), bi = this._bi.copy(bm).invert(), A = this.A, q = X, n = Y;
-      const push = (p) => { q.copy(p).applyMatrix4(bi); const D = A.sdf(q.x, q.y, q.z) - 0.03; if (D < 0) { A.grad(q.x, q.y, q.z, n).normalize(); p.copy(q.addScaledVector(n, -D)).applyMatrix4(bm); } };
+      const push = (p) => { q.copy(p).applyMatrix4(bi); const D = A.sdf(q.x, q.y, q.z) - 0.03; if (D < 0) { A.grad(q.x, q.y, q.z, n).normalize(); p.copy(q.addScaledVector(n, -D)).applyMatrix4(bm); } if (this.hull) { q.copy(p).applyMatrix4(bi); n.copy(q).sub(this.hull.c); const l = n.length(); if (l < this.hull.r) p.copy(q.copy(this.hull.c).addScaledVector(n, this.hull.r / l)).applyMatrix4(bm); } };
       for (const { r, par, at: k } of this.ribbons) r.step(dt, time, speed, toRoot(par, Z.copy(k)), push);
     }
   }

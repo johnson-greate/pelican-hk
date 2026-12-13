@@ -1,0 +1,256 @@
+{
+  "$meta": {
+    "name": "日本語",
+    "tag": "ja",
+    "dir": "ltr",
+    "match": [
+      "ja"
+    ],
+    "fallback": [
+      "en",
+      "zh-Hant"
+    ],
+    "order": 3
+  },
+  "app": {
+    "title": "ペリカン香港めぐり",
+    "small": "塘鵝環遊香港",
+    "loading": "自転車を準備しています…",
+    "noWebGL": "この端末またはブラウザでは WebGL が使えないため、3D 画面を表示できません。別のブラウザでお試しください。",
+    "going": "{district}へ移動中…",
+    "canvas": "ペリカンが自転車で香港をめぐる 3D 画面"
+  },
+  "menu": {
+    "language": "言語",
+    "tabChoose": "えらぶ",
+    "tabColours": "配色",
+    "tabSound": "サウンド",
+    "where": "どの街へ",
+    "who": "だれが乗る",
+    "which": "どの自転車で",
+    "summary": "{rider}が{bike}で{district}へ。",
+    "story": "物語：{story}",
+    "go": "出発！"
+  },
+  "hud": {
+    "change": "変更",
+    "stamps": "スタンプ",
+    "collected": "獲得済み",
+    "notYet": "未獲得",
+    "passing": "ただいま：",
+    "next": "次は：",
+    "distance": "{place}まで {distance:meter}",
+    "camera": "カメラ",
+    "side": "横",
+    "rear": "後ろ",
+    "front": "前",
+    "speed": "速度",
+    "pause": "一時停止",
+    "resume": "再開",
+    "close": "閉じる",
+    "stampTop": "来た",
+    "stampBottom": "よ！",
+    "kmh": "km/h"
+  },
+  "palette": {
+    "presets": "おすすめ配色",
+    "custom": "自分で調整",
+    "frame": "フレーム",
+    "accent": "差し色",
+    "time": "景色の色調",
+    "tone": {
+      "auto": "元のまま",
+      "dawn": "朝",
+      "dusk": "夕暮れ",
+      "night": "夜"
+    },
+    "set": {
+      "own": "元の色",
+      "coast": "海辺",
+      "mint": "ミントの朝",
+      "sunset": "夕日",
+      "neon": "ネオンの夜",
+      "tea": "ミルクティー"
+    },
+    "undo": "戻す",
+    "undoAll": "すべて戻す",
+    "part": {
+      "cap": "帽子",
+      "scarf": "マフラー",
+      "kerchief": "スカーフ",
+      "strap": "カメラのひも",
+      "helmet": "ヘルメット",
+      "chin": "あごひも",
+      "flatcap": "ハンチング",
+      "towel": "タオルの線"
+    },
+    "warn": "{item}が{rider}のトレードマークの色から離れています。だれか分かりにくくなるかも。",
+    "warnAs": "{item}が{rider}のトレードマークの色から離れ、{other}に似ています。",
+    "warnFix": "元の色に戻す",
+    "code": "配色コード",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "paste": "友だちのコードを貼り付け",
+    "apply": "適用",
+    "codeOk": "適用しました。",
+    "codeBad": "配色コードではないようです。正しい形式："
+  },
+  "sound": {
+    "music": "音楽",
+    "bgm": {
+      "none": "ミュート",
+      "coast": "海辺のシンセ曲",
+      "wind": "順風（季節風ふうオリジナル曲）",
+      "yt": "自分の YouTube リスト"
+    },
+    "making": "曲を合成しています…",
+    "tap": "画面をタップすると再生が始まります。",
+    "noAudio": "このブラウザでは音を出せません。",
+    "ytLabel": "YouTube 再生リストのリンク",
+    "ytPlay": "再生",
+    "ytStop": "停止",
+    "ytNote": "「再生」を押すまで YouTube には接続しません。公開または限定公開のリストのみ再生できます。",
+    "ytBad": "再生リストのリンクではありません。list= を含むリンクが必要です。",
+    "ytFile": "ファイルを直接開いているため、YouTube がエラー 153 を出すことがあります。Web サーバー上なら安定します。",
+    "ytOpen": "YouTube で開く",
+    "effects": "効果音",
+    "fx": {
+      "wind": "風",
+      "pedal": "ペダル",
+      "chain": "チェーン",
+      "street": "街の音"
+    }
+  },
+  "settings": {
+    "reset": "設定をリセット",
+    "resetSure": "もう一度押すとリセット",
+    "resetNote": "設定はこの端末だけに保存されます。スタンプは消えません。"
+  },
+  "district": {
+    "central": {
+      "name": "中西区",
+      "mood": "朝のトラム通り",
+      "story": "石畳の待ち合わせ"
+    },
+    "ytm": {
+      "name": "油尖旺",
+      "mood": "夜のネオン街",
+      "story": "夜市の宝さがし"
+    },
+    "shatin": {
+      "name": "沙田",
+      "mood": "午後の城門河",
+      "story": "城門河の家族の日"
+    }
+  },
+  "rider": {
+    "tong": {
+      "name": "アトン",
+      "role": "主人公"
+    },
+    "ou": {
+      "name": "シウアウ",
+      "role": "彼女"
+    },
+    "mui": {
+      "name": "トンムイ",
+      "role": "妹"
+    },
+    "suk": {
+      "name": "トンおじさん",
+      "role": "お父さん"
+    },
+    "george": {
+      "name": "ジョージ",
+      "role": "海辺の友だち"
+    }
+  },
+  "bike": {
+    "road": {
+      "name": "ロードバイク",
+      "note": "700C の大きな車輪"
+    },
+    "mtb": {
+      "name": "マウンテンバイク",
+      "note": "太いタイヤ"
+    },
+    "dahon": {
+      "name": "Dahon 風",
+      "note": "20 インチ折りたたみ"
+    },
+    "brompton": {
+      "name": "Brompton 風",
+      "note": "16 インチ小径車"
+    },
+    "birdy": {
+      "name": "Birdy 風",
+      "note": "18 インチ前後サス"
+    },
+    "moulton": {
+      "name": "Alex Moulton 風",
+      "note": "トラス小径車"
+    },
+    "strida": {
+      "name": "Strida 風",
+      "note": "A 字型折りたたみ"
+    },
+    "reach": {
+      "name": "Pacific Reach 風",
+      "note": "20 インチ後サス"
+    },
+    "vintage": {
+      "name": "レトロ自転車",
+      "note": "革サドルと籐かご"
+    }
+  },
+  "mark": {
+    "slab": {
+      "name": "石板街",
+      "fact": "正式名は砵典乍街（ポッティンジャー通り）。初代香港総督の名にちなみます。石段の凹凸は歩きやすさと雨の水はけのためです。"
+    },
+    "escalator": {
+      "name": "ミッドレベル・エスカレーター",
+      "fact": "{opened:year}に開通。全長 {length:meter}以上で、中環から半山まで {rise:meter}を登ります。"
+    },
+    "tower": {
+      "name": "IFC 風の高層ビル",
+      "fact": "モデルは {floors:number} 階建ての国際金融中心 2 期。{opened:year}に完成し、香港一高いビルだった時期もあります。"
+    },
+    "wheel": {
+      "name": "香港大観覧車",
+      "fact": "高さ {height:meter}、ゴンドラは {cabins:number} 台。{opened:month}から中環の海辺で回っています。"
+    },
+    "neon": {
+      "name": "ネオン看板通り",
+      "fact": "ネオン看板は、職人がガラス管を火で柔らかくし、一画ずつ曲げて作る手仕事です。"
+    },
+    "temple": {
+      "name": "廟街ナイトマーケット",
+      "fact": "通りにある天后廟が名前の由来。夜になると露店の市場に変わります。"
+    },
+    "clock": {
+      "name": "尖沙咀の時計塔",
+      "fact": "{opened:year}完成、高さ {height:meter}。旧尖沙咀駅で今も残る唯一の建物です。"
+    },
+    "stars": {
+      "name": "アベニュー・オブ・スターズ",
+      "fact": "{reopened:year}の再開後、スターの手形は地面から海沿いの木の手すりへ移りました。"
+    },
+    "chekung": {
+      "name": "車公廟",
+      "fact": "大囲にある今の本殿は {opened:year}の完成。参拝者は堂内の風車を回して幸運を祈ります。"
+    },
+    "river": {
+      "name": "城門河・瀝源橋",
+      "fact": "下流はかつて沙田海という入り江でした。1970 年代からのニュータウン造成で川の形になりました。"
+    },
+    "pagoda": {
+      "name": "萬佛寺",
+      "fact": "{opened:year}に完成。九層の塔があり、仏像は実際には約 {statues:number} 体あります。"
+    },
+    "amah": {
+      "name": "望夫石",
+      "fact": "山頂の天然の大岩。子を背負った漁師の妻が、夫の帰りを毎日待ち続けて石になったと伝わります。"
+    }
+  }
+}

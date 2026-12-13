@@ -1,6 +1,7 @@
 // 油尖旺：黃昏入夜。霓虹招牌街、廟街夜市、尖沙咀鐘樓、星光大道海旁。
-import { ID, Street, Atlas, Ground, Mirror, baseMats, makeWater, uvQuad, shopPainter, facadePainter, text, neonText, neonPath, halo, THREE, V, at, rng, lerp, clamp, smooth, Parts, SERIF_ } from './deps.js';
+import { ID, Street, Atlas, Ground, Mirror, mistBanks, baseMats, makeWater, uvQuad, shopPainter, facadePainter, text, neonText, neonPath, halo, THREE, V, at, rng, lerp, clamp, smooth, Parts, SERIF_ } from './deps.js';
 import { row, bladeSign } from './row.js';
+import { detail, TONES } from '../atmos.js';
 import * as P from './props.js';
 const { box, cyl, ball, tube, rod, taperTube, surface } = P;
 const PINK = '#ff4f9a', RED = '#ff4a3a', CY = '#37d6ff', GR = '#3dff9e', YE = '#ffc83a', VI = '#b06bff', WH = '#ffe9c9', BL = '#4f8dff', COL = [RED, CY, PINK, YE, GR, VI, BL, WH];
@@ -28,7 +29,7 @@ export function buildYTM() {
   const bird = Object.assign(N.add(420, 420, pelicanNeon), { c: WH }), gate = N.add(720, 150, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#8f1d18'); q.addColorStop(1, '#c8352c'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffd257'; g.lineWidth = 7; g.strokeRect(9, 9, w - 18, h - 18); text(g, '廟　街', w / 2, 62, 82, '#ffe9a0', { font: SERIF_, weight: 900 }); text(g, 'TEMPLE STREET', w / 2, 124, 22, '#ffe9a0'); });
   const clock = N.add(200, 200, (g, w) => { g.fillStyle = '#1a1410'; g.fillRect(0, 0, w, w); g.fillStyle = '#fff3d2'; g.beginPath(); g.arc(100, 100, 94, 0, 7); g.fill(); g.strokeStyle = '#2b211a'; g.lineWidth = 7; g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; g.lineWidth = i % 3 ? 4 : 9; g.beginPath(); g.moveTo(100 + Math.cos(a) * 70, 100 + Math.sin(a) * 70); g.lineTo(100 + Math.cos(a) * 85, 100 + Math.sin(a) * 85); g.stroke(); } g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(100, 100); g.lineTo(136, 70); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(100, 100); g.lineTo(92, 28); g.stroke(); });
   const sky = [0, 1, 2].map((i) => N.add(330, 400, (g, w, h) => { const R = rng(i + 60); g.fillStyle = ['#1c2744', '#232544', '#182a44'][i]; g.fillRect(0, 0, w, h); for (let y = 6; y < h; y += 11) for (let x = 5; x < w; x += 12) if (R() < 0.3) { g.fillStyle = ['#ffdf9f', '#ffc46a', '#bfe2ff', '#fff2d8'][(R() * 4) | 0]; g.globalAlpha = 0.35 + R() * 0.65; g.fillRect(x, y, 7, 5); } g.globalAlpha = 1; })), starName = N.add(380, 118, (g, w, h) => { g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h); g.strokeStyle = '#111'; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10); text(g, 'AVENUE OF STARS', w / 2, 34, 28, '#111'); text(g, '星 光 大 道', w / 2, 78, 44, '#111'); }), nm = N.add(380, 118, (g, w, h) => { g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h); g.strokeStyle = '#111'; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10); text(g, 'NEON ROAD', w / 2, 34, 30, '#111'); text(g, '霓 虹 大 街', w / 2, 78, 44, '#111'); });
-  const nt = N.map, wm = new THREE.MeshStandardMaterial({ map: A.map, emissiveMap: A.light, emissive: '#ffffff', emissiveIntensity: 1.0, vertexColors: true, roughness: 0.55, envMapIntensity: 0.6 }), mats = baseMats({ wall: wm, neon: new THREE.MeshBasicMaterial({ map: nt, vertexColors: true }), sign: new THREE.MeshStandardMaterial({ map: nt, vertexColors: true, roughness: 0.6, emissive: '#ffffff', emissiveMap: nt, emissiveIntensity: 0.35 }) });
+  const nt = N.map, wm = detail(new THREE.MeshStandardMaterial({ map: A.map, emissiveMap: A.light, emissive: '#ffffff', emissiveIntensity: 1.0, vertexColors: true, roughness: 0.55, envMapIntensity: 0.8 }), 'wall'), mats = baseMats({ wall: wm, neon: new THREE.MeshBasicMaterial({ map: nt, vertexColors: true }), sign: new THREE.MeshStandardMaterial({ map: nt, vertexColors: true, roughness: 0.6, emissive: '#ffffff', emissiveMap: nt, emissiveIntensity: 0.35 }) });
   mats.glow.color.setScalar(1.15); const st = new Street(mats), zf = -11.2, glows = [], R = rng(12);
   const glowAt = (s, y, z, c, w, h, o = 0.42) => glows.push([s, y, z, c, w, h, o]);
   const signs = (f, Q, w, H, s) => { const left = !f.right; for (let i = 0; i < 2; i++) { const r = tall[(Q() * tall.length) | 0], h = 2.6 + Q() * 1.8, ww = h * r.w / r.h, y = 4.7 + h / 2 + i * 3.4 + Q(), out = 0.9 + Q() * 1.5; bladeSign(f, 'neon', r, ww, h, (Q() - 0.5) * (w - 1.4), y, out, { frame: '#15131c' }); }
@@ -77,17 +78,16 @@ export function buildYTM() {
     float kerb = max(ln(z+8.1,.1), ln(z-2.42,.1)); pav = mix(pav, vec3(.34,.32,.32), kerb); col = mix(pav, asp, road);
     float pud = smoothstep(.42,.72, gn(g*vec2(.24,.6))*.7+gn(g*vec2(1.2,1.9))*.3); wet = mix(.1,.44,road)*mix(.5,1.2,pud); col *= 1.-.22*pud*road;` });
   const inland = new THREE.Mesh(new THREE.PlaneGeometry(286, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2a262c', roughness: 0.9 })); inland.position.set(0, -0.02, -48); st.place(inland, 132); inland.userData.range = 400;
-  const hemiA = new THREE.Color('#b4b6cc'), hemiB = new THREE.Color('#6472a8');
-  return { id: 'ytm', root: st.root, street: st, ground, traffic, mirror, hide: [ground.mesh, water, inland], night: true,
-    look: { sky: { c: ['#f6a35e', '#b8685e', '#4b4a74', '#16244c'], sunC: '#ffa860', cloud: ['#f0a27c', '#4d4a6c', 0.6], stars: 0.5 }, sun: V(0.4, 0.62, 0.68), sunC: '#ffeedd', sunI: 2.3, hemi: ['#9aa0c8', '#6a5a50', 0.85], fog: ['#6d5566', 0.0058], env: 0.5, bounce: '#3c3230', exposure: 1.08, rim: ['#ffb98c', '#8fd0ff', 0.8] },
+  const mist = mistBanks([[-21, 3.2, 300, 10, 0.12], [-100, 9, 460, 22, 0.3], [-132, 22, 520, 34, 0.28]], '#8a6f92'), D0 = TONES.dusk, N0 = TONES.night, cA = new THREE.Color(), cB = new THREE.Color(), mx = (a, b, k) => cA.set(a).lerp(cB.set(b), k); st.root.add(mist.root);
+  return { id: 'ytm', root: st.root, street: st, ground, traffic, mirror, hide: [ground.mesh, water, inland], night: true, mist, mats, rake: 0, glows: Object.values(gm).filter((m) => m.isMaterial).map((m) => [m, m.opacity]),
+    look: { ...D0, sun: [0.4, 0.5, 0.7], sunC: '#ffd2a8', sunI: 2.1, fog: ['#75566e', 0.0058] },
     cam: { y: 1.0 },
     update(dt, t, dist, speed, riderZ, L) {
       st.update(dist); traffic.update(dt, speed, this.hush); ground.update(t, dist, riderZ); water.userData.water.uT.value = t; water.userData.water.uScroll.value = dist % 480; ferry.userData.s = ferryS + 70 * Math.sin(t * 0.03); ferry.position.y = -0.2 + 0.05 * Math.sin(t);
-      // Dusk slides into night and back over three minutes.
-      const k = this.duskLock ?? 0.5 - 0.5 * Math.cos(t * 0.035); this.k = k; if (L) { const u = L.sky.userData.u, D = this.look.sky.c, Nn = ['#3d3f66', '#26305a', '#121c40', '#080e26']; ['c0', 'c1', 'c2', 'c3'].forEach((q, i) => u[q].value.set(D[i]).lerp(C0.set(Nn[i]), k)); u.stars.value = 0.15 + 0.85 * k; L.fog.color.set('#6d5566').lerp(C0.set('#232a48'), k); L.hemi.color.copy(hemiA).lerp(hemiB, k); L.hemi.intensity = lerp(1.25, 0.95, k); L.sun.intensity = lerp(2.7, 2.2, k); }
-      const fl = 0.96 + 0.04 * Math.sin(t * 31) * (Math.sin(t * 2.3) > 0.93 ? 1 : 0); mats.neon.color.setScalar(1.12 * fl); wm.emissiveIntensity = lerp(0.85, 1.12, k); } };
+      // Last light slides into full night and back over three minutes. It never goes back to broad day: the signs need the dark.
+      const k = this.k = this.duskLock ?? 0.62 - 0.38 * Math.cos(t * 0.035); mist.update(t, dist); if (L && !this.tone) { const u = L.sky.userData.u; ['c0', 'c1', 'c2', 'c3'].forEach((q, i) => u[q].value.copy(mx(D0.sky.c[i], N0.sky.c[i], k))); u.stars.value = lerp(0.1, 1, k); u.cA.value.copy(mx(D0.sky.cloud[0], N0.sky.cloud[0], k)); u.cB.value.copy(mx(D0.sky.cloud[1], N0.sky.cloud[1], k)); L.fog.color.copy(mx('#8c6274', '#2b3054', k)); mist.tint(mx('#c08f92', '#4d5482', k)); L.hemi.color.copy(mx('#a3a3cc', '#6f7db4', k)); L.hemi.intensity = lerp(1.05, 1.45, k); L.sun.color.copy(mx('#ffc79a', '#d9dffa', k)); L.sun.intensity = lerp(2.2, 1.7, k); wm.emissiveIntensity = lerp(0.95, 1.2, k); }
+      const fl = 0.96 + 0.04 * Math.sin(t * 31) * (Math.sin(t * 2.3) > 0.93 ? 1 : 0); mats.neon.color.setScalar((this.tone ? this.neonK : lerp(1.25, 1.4, k)) * fl); } };
 }
-const C0 = new THREE.Color();
 
 /* ---------- 廟街夜市 ---------- */
 function stall(put, seed, glowAt, s, z) {

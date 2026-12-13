@@ -1,8 +1,10 @@
-// 六種車架、四種前叉、五種車把。每個 function 只管畫自己嗰件；所有接駁點由 bike.js 俾。
+// 九種車架、六種前叉、七種車把。每個 function 只管畫自己嗰件；所有接駁點由 bike.js 俾。
 import * as THREE from 'three';
 import { V, Parts, at, rod, tube, taperTube, lerp, surface } from '../util.js';
 
 const ST = '#cfd5d8', DK = '#2b2f33';
+/** Bars are drawn a little thicker than life, and every grip sticks out past the wing tip, so the hold can be seen. */
+export const BAR_R = 0.0145, GRIP_R = 0.0205;
 const L = (a, b, t) => a.clone().lerp(b, t), off = (p, x = 0, y = 0, z = 0) => p.clone().add(V(x, y, z));
 const ring = (p, dir, r, h, seg = 16) => rod(p.clone().addScaledVector(dir, -h / 2), p.clone().addScaledVector(dir, h / 2), r, r, seg);
 
@@ -24,8 +26,8 @@ export const FRAMES = {
     f.add(taperTube([off(HB, 0.004, 0.012), V(0.3, 0.6, 0), V(0.14, 0.41, 0), BB], (t) => 0.031 - 0.004 * t, 30, 14), c); f.add(taperTube([off(HT, -0.004, -0.02), V(0.2, lerp(HT.y, sc.y, 0.58), 0), sc], (t) => lerp(0.026, 0.0175, t), 24, 14), c);
     f.add(rod(BB, off(sc, -0.008, 0.03), 0.0185), c); f.add(ring(off(sc, -0.008, 0.032), V(-0.3, 1, 0).normalize(), 0.0225, 0.02), S.accent);
     const g = new THREE.Shape(); g.moveTo(HT.x - 0.01, HT.y - 0.03); g.lineTo(HB.x - 0.02, HB.y + 0.01); g.lineTo(HB.x - 0.1, HB.y - 0.055); g.lineTo(HT.x - 0.12, HT.y - 0.075); f.add(new THREE.ExtrudeGeometry(g, { depth: 0.02, bevelEnabled: false }), c, at(0, 0, -0.01));
-    for (const s of [-1, 1]) { f.add(tube([off(BB, -0.02, 0.004, s * 0.026), V(-0.16, BB.y + 0.02, s * 0.052), off(REAR, 0, 0, s * 0.056)], 0.013, 18, 10), c); f.add(tube([off(sc, 0, -0.03, s * 0.016), V(lerp(sc.x, REAR.x, 0.42), lerp(sc.y, REAR.y, 0.36), s * 0.05), off(REAR, 0, 0, s * 0.056)], 0.0105, 18, 10), S.accent); }
-    k.add(taperTube([off(HB, -0.06, -0.09), V(0.23, 0.485, 0), V(0.15, 0.39, 0)], () => 0.0335, 10, 14), S.accent);      // down-tube guard
+    for (const s of [-1, 1]) { f.add(tube([off(BB, -0.02, 0.004, s * 0.026), V(-0.16, BB.y + 0.02, s * 0.052), off(REAR, 0, 0, s * 0.056)], 0.013, 18, 10), c); f.add(tube([off(sc, 0, -0.03, s * 0.016), V(lerp(sc.x, REAR.x, 0.42), lerp(sc.y, REAR.y, 0.36), s * 0.05), off(REAR, 0, 0, s * 0.056)], 0.0105, 18, 10), c); }
+    k.add(taperTube([off(HB, -0.06, -0.09), V(0.23, 0.485, 0), V(0.15, 0.39, 0)], () => 0.0335, 10, 14), '#24292c');      // down-tube guard, dark so orange legs stand out against it
     b.disc(REAR, -1, off(REAR, 0.045, 0.085));
   },
   lowstep(b) {
@@ -79,9 +81,39 @@ export const FRAMES = {
     for (let i = 0; i <= n; i++) { f.add(rod(L(A(-1), Cc(-1), i / n), L(A(1), Cc(1), i / n), 0.0036, 0.0036, 6), c); f.add(rod(L(B(-1), D(-1), i / n), L(B(1), D(1), i / n), 0.0036, 0.0036, 6), c); if (i < n) f.add(rod(L(A(-1), Cc(-1), i / n), L(A(1), Cc(1), (i + 1) / n), 0.0032, 0.0032, 6), c); }
     for (const p of [HT, HB]) for (const s of [-1, 1]) f.add(rod(off(p, 0, p === HT ? -0.02 : 0.012), off(p, -0.014, p === HT ? -0.02 : 0.012, s * zH), 0.0075), c);
     k.add(rod(off(top, -0.03, -0.05), off(L(top, REAR, 0.2), 0.0, 0.0), 0.017, 0.017, 14), '#33383b');           // rear rubber cone
-    // Leather tool roll under the saddle: a mechanic never rides without it.
-    const q = off(b.seat(b.saddleY - 0.055), -0.1, 0); k.add(new THREE.CylinderGeometry(0.03, 0.03, 0.15, 18), '#7a4a2b', at(q.x, q.y, 0, Math.PI / 2)); for (const z of [-0.045, 0.045]) k.add(new THREE.TorusGeometry(0.0305, 0.0035, 6, 20), '#4a2c19', at(q.x, q.y, z)); m.add(rod(off(q, 0, 0.02, 0), b.seat(b.saddleY - 0.03), 0.004), ST);
-    for (const z of [-0.085, 0.084]) m.add(rod(V(q.x + 0.004, q.y + 0.004, z * 0.86), V(q.x + 0.004, q.y + 0.004, z * 1.12), 0.006), ST);
+    // Leather tool roll, strapped on a little rack over the back wheel, well clear of the legs.
+    const y = REAR.y + S.R + 0.05, q = V(REAR.x - 0.02, y + 0.034, 0); for (const z of [-0.045, 0.045]) m.add(tube([V(REAR.x + 0.13, y + 0.012, z), V(REAR.x - 0.13, y, z)], 0.0045, 6, 6), ST); for (const x of [0.1, 0, -0.12]) m.add(rod(V(REAR.x + x, y + 0.004, -0.045), V(REAR.x + x, y + 0.004, 0.045), 0.004), ST); for (const s of [-1, 1]) m.add(rod(V(REAR.x - 0.05, y, s * 0.045), off(REAR, 0, 0, s * 0.048), 0.0035), ST); m.add(rod(V(REAR.x + 0.13, y + 0.012, 0), off(top, -0.02, -0.06), 0.0045), ST);
+    k.add(new THREE.CylinderGeometry(0.034, 0.034, 0.19, 20), '#7a4a2b', at(q.x, q.y, 0, Math.PI / 2)); for (const z of [-0.055, 0.055]) { k.add(new THREE.TorusGeometry(0.0345, 0.004, 6, 22), '#4a2c19', at(q.x, q.y, z)); m.add(new THREE.BoxGeometry(0.012, 0.012, 0.012), '#d9b25a', at(q.x + 0.012, q.y + 0.033, z)); }
+  },
+  // Strida 式：三枝直通砌成一個 A 字。前通跟車頭轉（喺 FORKS.aframe），呢度係後通同底通。
+  aframe(b) {
+    const { paint: f, metal: m, matte: k, BB, REAR, S, P, AXIS, apex, seatPos, saddleY } = b, c = S.color, top = P(apex - 0.035), foot = off(REAR, 0.004, 0.006, -0.058), node = P(0.185), r = 0.0215;
+    f.add(rod(foot, off(top, -0.012, 0.002), r, r, 18), c); f.add(tube([off(foot, 0.03, 0.02, 0.004), off(BB, -0.06, -0.004, -0.02), off(BB, 0.08, 0.004), off(node, -0.01, 0)], 0.0195, 30, 14), c);
+    for (const [p, h] of [[top, 0.06], [node, 0.05]]) { k.add(ring(p, AXIS, 0.0285, h, 20), '#2b2f33'); f.add(ring(p, AXIS, 0.0292, 0.01, 20), S.accent); } m.add(rod(off(foot, 0, 0, -0.012), off(REAR, 0, 0, 0.04), 0.0105), ST); k.add(new THREE.SphereGeometry(0.029, 14, 10), '#2b2f33', at(foot.x, foot.y, foot.z));
+    // Saddle clamp: a moulded arm that rides on the rear tube.
+    const on = (y) => L(foot, top, (y - foot.y) / (top.y - foot.y)), s0 = on(saddleY - 0.2), s1 = on(saddleY - 0.08), sd = V(seatPos.x + 0.01, saddleY - 0.02, 0); k.add(taperTube([s0, L(s0, sd, 0.55), sd], (t) => lerp(0.024, 0.016, t), 14, 12), '#2b2f33'); k.add(rod(s1, sd, 0.013, 0.013, 12), '#2b2f33'); for (const q of [s0, s1]) k.add(ring(q, top.clone().sub(foot).normalize(), 0.028, 0.045, 18), '#2b2f33');
+    // The little plastic carrier behind.
+    const y = REAR.y + S.R + 0.055, p0 = on(y + 0.03); for (const z of [-0.05, 0.05]) k.add(tube([off(p0, 0, 0, z * 0.6), V(REAR.x + 0.02, y, z), V(REAR.x - 0.17, y + 0.004, z)], 0.0065, 12, 8), '#2b2f33'); for (const x of [0, -0.06, -0.12, -0.17]) k.add(rod(V(REAR.x + x, y + 0.002, -0.05), V(REAR.x + x, y + 0.002, 0.05), 0.0055), '#2b2f33');
+  },
+  // Pacific Reach 式：粗落斜通、幼上通、一體後三角連後避震。
+  reach(b) {
+    const { paint: f, metal: m, matte: k, BB, REAR, S, HT, HB } = b, c = S.color, sc = b.seat(0.6), j = b.seat(0.505), dn = off(BB, 0.012, 0.004);
+    f.add(taperTube([off(L(HB, HT, 0.35), -0.004), L(HB, BB, 0.45).add(V(0, 0.012, 0)), dn], (t) => lerp(0.039, 0.033, t), 30, 20), c); f.add(taperTube([off(HT, -0.004, -0.022), L(HT, j, 0.5).add(V(0, -0.012, 0)), j], (t) => lerp(0.0185, 0.0145, t), 24, 14), c); f.add(rod(off(BB, 0, -0.01), sc, 0.0205), c); f.add(ring(sc, V(-0.32, 1, 0).normalize(), 0.025, 0.026), S.accent);
+    { const g = new THREE.Shape(), a = L(HB, HT, 0.9), q = L(HT, j, 0.2); g.moveTo(a.x, a.y - 0.02); g.lineTo(HB.x - 0.01, HB.y + 0.04); g.lineTo(L(HB, BB, 0.24).x, L(HB, BB, 0.24).y + 0.02); g.lineTo(q.x, q.y - 0.012); f.add(new THREE.ExtrudeGeometry(g, { depth: 0.016, bevelEnabled: false }), c, at(0, 0, -0.008)); }   // gusset behind the head
+    { const h = L(HB, BB, 0.5).add(V(0, 0.012, 0)), d = BB.clone().sub(HB).normalize(); for (const q of [-0.02, 0.02]) f.add(ring(h.clone().addScaledVector(d, q), d, 0.0435, 0.015, 22), S.accent); k.add(rod(off(h, -0.02, 0.012, 0.044), off(h, 0.03, 0.03, 0.05), 0.0075, 0.005), DK); }           // folding latch
+    // One-piece rear triangle on a pivot, with a shock leaning on the seat tube.
+    const pv = off(BB, -0.045, 0.02), tp = V(-0.175, 0.475, 0), eye = off(b.seat(0.53), -0.016, 0); for (const s of [-1, 1]) { f.add(tube([off(pv, 0, 0, s * 0.026), V(lerp(pv.x, REAR.x, 0.5), lerp(pv.y, REAR.y, 0.55), s * 0.044), off(REAR, 0, 0, s * 0.047)], 0.0135, 16, 10), c); f.add(tube([off(tp, 0, 0, s * 0.018), L(tp, REAR, 0.5).add(V(-0.01, 0.018, s * 0.042)), off(REAR, 0, 0, s * 0.047)], 0.0105, 16, 10), c); f.add(rod(off(pv, 0, 0, s * 0.026), off(tp, 0, 0, s * 0.018), 0.0115), c); }
+    m.add(rod(off(pv, 0, 0, -0.04), off(pv, 0, 0, 0.04), 0.0155), ST); k.add(rod(L(tp, eye, 0.12), L(tp, eye, 0.72), 0.0235, 0.0235, 18), S.accent); m.add(rod(tp, eye, 0.011), ST); for (const t of [0.12, 0.42, 0.72]) k.add(ring(L(tp, eye, t), eye.clone().sub(tp).normalize(), 0.0262, 0.006), DK);
+    b.disc(REAR, -1, off(REAR, 0.045, 0.07));
+  },
+  // 復古車：彎上通、全包鏈罩、奶油色。
+  vintage(b) {
+    const { paint: f, metal: m, matte: k, BB, REAR, S, HT, HB } = b, c = S.color, sc = b.seat(Math.min(0.7, b.saddleY - 0.09)), RR = 0.095;
+    f.add(rod(BB, off(sc, 0, 0.012), 0.0165), c); f.add(taperTube([off(HB, 0, 0.02), L(HB, BB, 0.5).add(V(0.006, -0.018, 0)), BB], () => 0.019, 26, 14), c); for (const z of [-0.016, 0.016]) f.add(tube([off(HT, -0.006, -0.03, z * 0.6), L(HT, sc, 0.45).add(V(0, -0.015, z)), off(sc, 0, -0.07, z * 0.7)], 0.0095, 28, 10), c);
+    for (const s of [-1, 1]) { f.add(tube([off(BB, -0.015, 0, s * 0.02), V(-0.17, lerp(BB.y, REAR.y, 0.36), s * 0.036), off(REAR, 0, 0, s * 0.046)], 0.0098, 16, 8), c); f.add(tube([off(sc, -0.004, -0.02, s * 0.012), L(sc, REAR, 0.45).add(V(0, 0.01, s * 0.032)), off(REAR, 0, 0, s * 0.046)], 0.0082, 16, 8), c); } for (const t of [0.14, 0.18, 0.8]) f.add(ring(L(HB, BB, t).add(V(0.003, -0.01, 0)), BB.clone().sub(HB).normalize(), 0.0202, 0.01), S.accent);
+    { // chain case on the outside of the chain, open window at the crank
+      const d = BB.clone().sub(REAR), g = new THREE.Shape(), a0 = Math.atan2(d.y, d.x), R1 = RR + 0.028, R2 = 0.05, n = 18; for (let i = 0; i <= n; i++) { const a = a0 - 1.45 + 2.9 * i / n; g[i ? 'lineTo' : 'moveTo'](BB.x + Math.cos(a) * R1, BB.y + Math.sin(a) * R1); } for (let i = 0; i <= n; i++) { const a = a0 + 1.69 + 2.9 * i / n; g.lineTo(REAR.x + Math.cos(a) * R2, REAR.y + Math.sin(a) * R2); } const hole = new THREE.Path(); hole.absarc(BB.x, BB.y, 0.05, 0, 6.2832, true); g.holes.push(hole); f.add(new THREE.ExtrudeGeometry(g, { depth: 0.004, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.002, bevelSegments: 2, curveSegments: 20 }), S.accent, at(0, 0, 0.0625)); m.add(new THREE.TorusGeometry(0.0515, 0.003, 6, 32), '#d9b25a', at(BB.x, BB.y, 0.069)); }
+    b.caliper(off(REAR, 0.11, S.R + 0.012), 0.03); void k;
   },
 };
 
@@ -109,30 +141,44 @@ export const FORKS = {
     for (const s of [-1, 1]) { const q = off(up, 0, 0, s * g); k.add(tube([off(c, 0.012, 0, s * 0.014), off(c, 0.013, -0.012, s * 0.032), q], 0.0062, 16, 8), S.color); k.add(tube([off(c, -0.014, 0, s * 0.014), off(c, -0.012, -0.012, s * 0.032), off(q, -0.02, 0.016)], 0.0062, 16, 8), S.color); km.add(rod(off(q, -0.02, 0.016), off(F, 0, 0, s * g), 0.0085), ST); km.add(rod(off(F, 0, 0, s * g), off(L(F, c, 0.62), 0.016, 0, s * 0.037), 0.004), ST); }
     kb.add(rod(P(S.headTube[1] + 0.012), P(S.headTube[1] + 0.05), 0.0225, 0.0225, 16), '#33383b');
   },
+  aframe({ P, FRONT: F, S, k, km, kb, apex }) { // one straight tube from the axle to the bars, wheel held on one side
+    const foot = off(F, -0.004, 0.006, -0.058); k.add(rod(foot, P(apex), 0.0215, 0.0215, 18), S.color); km.add(rod(off(foot, 0, 0, -0.012), off(F, 0, 0, 0.04), 0.0105), ST); kb.add(new THREE.SphereGeometry(0.029, 14, 10), '#2b2f33', at(foot.x, foot.y, foot.z)); for (const t of [0.4, 0.43]) k.add(rod(P(t).lerp(foot, 0), P(t + 0.012), 0.0222, 0.0222, 18), S.accent);
+  },
+  trailing({ P, FRONT: F, S, k, km, kb, disc }) { // the legs reach down in front of the axle; a short link trails back to it
+    const c = P(S.crown), g = 0.05, pv = off(F, 0.062, 0.035); k.add(rod(P(S.crown - 0.01), P(S.headTube[0] + 0.004), 0.024, 0.0225, 14), DK);
+    for (const s of [-1, 1]) { const q = off(pv, 0, 0, s * g); k.add(taperTube([c, off(c, 0.012, -0.014, s * 0.036), off(L(c, pv, 0.55), 0.022, 0, s * g), q], (t) => lerp(0.0165, 0.0125, t), 24, 12), DK); k.add(rod(q, off(F, 0, 0, s * g), 0.0145, 0.0115, 12), S.accent); kb.add(rod(off(F, 0.012, 0.03, s * g), off(L(c, pv, 0.62), 0.004, 0, s * g), 0.0125, 0.0125, 12), S.accent); km.add(new THREE.CylinderGeometry(0.0155, 0.0155, 0.013, 14), ST, at(pv.x, pv.y, s * (g + 0.006), Math.PI / 2)); } disc(F, -1, off(F, 0.02, 0.085));
+  },
 };
 
 /** Returns the two grips (right, left): centre c, unit axis along the bar, and kind. */
+/** A rubber grip ending at tip. The wing holds its inner part; the collar and end plug stay in view outboard. */
+function hold(kb, tip, ax, gl, S, color = S.grip || '#33383b') {
+  const a = tip.clone().addScaledVector(ax, -gl); kb.add(rod(a, tip, GRIP_R, GRIP_R, 18), color); for (let i = 1; i < 6; i++) kb.add(ring(L(a, tip, i / 6), ax, GRIP_R + 0.0009, 0.004, 18), new THREE.Color(color).multiplyScalar(0.7)); for (const q of [a, tip]) kb.add(ring(q, ax, GRIP_R + 0.0045, 0.009, 18), S.accent === S.color ? ST : S.accent); kb.add(new THREE.SphereGeometry(GRIP_R * 0.8, 14, 8), DK, at(tip.x, tip.y, tip.z, 0, 0, 0, 1, 1, 0.5)); return { c: tip.clone().addScaledVector(ax, -0.1), out: ax };
+}
 export const BARS = {
   drop(H, { km, kb, S }) {
     const g = []; for (const s of [1, -1]) {
       const z = 0.205, p = [H, off(H, 0, 0, s * 0.14), off(H, 0.018, 0, s * 0.195), off(H, 0.085, 0.002, s * z), off(H, 0.128, -0.045, s * (z + 0.003)), off(H, 0.112, -0.112, s * (z + 0.008)), off(H, 0.05, -0.136, s * (z + 0.01)), off(H, -0.03, -0.138, s * (z + 0.012))];
-      kb.add(tube(p, 0.0132, 60, 10), S.accent); kb.add(new THREE.SphereGeometry(0.0142, 10, 8), '#33383b', new THREE.Matrix4().setPosition(p[7]));
-      kb.add(taperTube([off(H, 0.05, 0.008, s * z), off(H, 0.1, 0.018, s * z), off(H, 0.142, 0.03, s * z), off(H, 0.158, 0.056, s * z)], (t) => lerp(0.0155, 0.0135, t), 22, 12), '#3a3f43'); kb.add(new THREE.SphereGeometry(0.0145, 12, 8), '#3a3f43', new THREE.Matrix4().setPosition(off(H, 0.158, 0.058, s * z)));
-      km.add(taperTube([off(H, 0.152, 0.03, s * z), off(H, 0.166, -0.01, s * z), off(H, 0.158, -0.06, s * z), off(H, 0.172, -0.1, s * z)], () => 0.0062, 18, 8), ST); g.push({ c: off(H, 0.1, 0.0185, s * z), rear: V(-1, -0.17, 0) });
+      kb.add(tube(p, 0.0158, 60, 12), S.accent); kb.add(new THREE.SphereGeometry(0.017, 12, 8), '#33383b', new THREE.Matrix4().setPosition(p[7]));
+      kb.add(taperTube([off(H, 0.05, 0.008, s * z), off(H, 0.1, 0.018, s * z), off(H, 0.142, 0.03, s * z), off(H, 0.158, 0.056, s * z)], (t) => lerp(0.0205, 0.0165, t), 22, 14), '#3a3f43'); kb.add(new THREE.SphereGeometry(0.0176, 14, 10), '#3a3f43', new THREE.Matrix4().setPosition(off(H, 0.158, 0.058, s * z)));
+      km.add(taperTube([off(H, 0.152, 0.03, s * z), off(H, 0.166, -0.01, s * z), off(H, 0.158, -0.06, s * z), off(H, 0.172, -0.1, s * z)], () => 0.0075, 18, 8), ST); g.push({ c: off(H, 0.094, 0.0175, s * z), rear: V(-1, -0.17, 0) });
     } return { kind: 'along', grips: g, perch: off(H, 0.0, 0.03, 0) };
   },
   straight(H, { km, kb, S }, hw, rise, sweep, gl) {
-    const g = []; for (const s of [1, -1]) { const tip = off(H, -hw * sweep, rise, s * hw), k = off(H, 0, rise * 0.9, s * Math.min(0.12, hw * 0.4)); km.add(tube(rise > 0.005 ? [H, off(H, 0, 0, s * 0.03), k, tip] : [H, L(H, tip, 0.2), tip], 0.0112, 30, 10), S.id === 'mtb' ? DK : ST); const ax = tip.clone().sub(k).normalize(), a = tip.clone().addScaledVector(ax, -gl); kb.add(rod(a, tip, 0.0165, 0.0165, 14), '#33383b'); for (const q of [a, tip]) kb.add(ring(q, ax, 0.0195, 0.006), S.id === 'mtb' ? S.color : DK); const c = tip.clone().addScaledVector(ax, -gl * 0.52); g.push({ c, out: ax }); const b = a.clone().addScaledVector(ax, -0.02); km.add(rod(off(b, 0.01), off(b, 0.045, -0.012, 0), 0.007), DK); km.add(tube([off(b, 0.045, -0.012, 0), off(L(b, tip, 0.3), 0.062, -0.018), off(L(b, tip, 0.85), 0.055, -0.02)], 0.0045, 14, 6), ST); }
-    return { kind: 'across', grips: g, perch: off(H, 0.0, rise + 0.02, 0) };
+    const g = []; for (const s of [1, -1]) {
+      const tip = off(H, -hw * sweep, rise, s * hw), k = off(H, 0, rise * 0.9, s * Math.min(0.12, hw * 0.4)); km.add(tube(rise > 0.005 ? [H, off(H, 0, 0, s * 0.03), k, tip] : [H, L(H, tip, 0.2), tip], BAR_R, 30, 12), S.id === 'mtb' ? DK : ST);
+      const ax = tip.clone().sub(k).normalize(); g.push(hold(kb, tip, ax, gl, S)); const b = tip.clone().addScaledVector(ax, -gl - 0.022); km.add(ring(b, ax, 0.0195, 0.02), DK); km.add(rod(off(b, 0.01), off(b, 0.045, -0.016, 0), 0.0085), DK); km.add(tube([off(b, 0.045, -0.016, 0), off(L(b, tip, 0.3), 0.066, -0.024), off(L(b, tip, 0.72), 0.06, -0.028)], 0.0056, 14, 8), ST);
+    } return { kind: 'across', grips: g, perch: off(H, 0.0, rise + 0.02, 0) };
   },
-  wide: (H, p) => BARS.straight(H, p, 0.345, 0.022, 0.1, 0.125), flat: (H, p) => BARS.straight(H, p, 0.28, 0.0, 0.07, 0.12), riser: (H, p) => BARS.straight(H, p, 0.285, 0.03, 0.06, 0.12),
-  m(H, { km, kb }) {
-    const g = []; for (const s of [1, -1]) { const p = [H, off(H, 0, 0, s * 0.055), off(H, 0.0, 0.022, s * 0.1), off(H, -0.002, 0.085, s * 0.138), off(H, -0.006, 0.126, s * 0.168), off(H, -0.014, 0.132, s * 0.205), off(H, -0.028, 0.133, s * 0.295)]; km.add(tube(p, 0.0115, 56, 10), ST); const ax = p[6].clone().sub(p[5]).normalize(), a = p[6].clone().addScaledVector(ax, -0.115); kb.add(rod(a, p[6], 0.0165, 0.0165, 14), '#33383b'); for (const q of [a, p[6]]) kb.add(ring(q, ax, 0.0188, 0.006), '#1f2326'); g.push({ c: p[6].clone().addScaledVector(ax, -0.06), out: ax }); km.add(tube([off(a, 0.012, -0.006, -s * 0.02), off(a, 0.05, -0.02, 0), off(L(a, p[6], 0.8), 0.052, -0.026)], 0.0045, 14, 6), ST); }
+  wide: (H, p) => BARS.straight(H, p, 0.37, 0.022, 0.16, 0.165), flat: (H, p) => BARS.straight(H, p, 0.315, 0.0, 0.16, 0.16), riser: (H, p) => BARS.straight(H, p, 0.32, 0.03, 0.16, 0.16), strida: (H, p) => BARS.straight(H, p, 0.3, 0.035, 0.2, 0.16),
+  m(H, { km, kb, S }) {
+    const g = []; for (const s of [1, -1]) { const p = [H, off(H, 0, 0, s * 0.055), off(H, 0.0, 0.022, s * 0.1), off(H, -0.002, 0.085, s * 0.13), off(H, -0.006, 0.126, s * 0.155), off(H, -0.014, 0.132, s * 0.185), off(H, -0.046, 0.133, s * 0.335)]; km.add(tube(p, BAR_R, 56, 12), ST); const ax = p[6].clone().sub(p[5]).normalize(), a = p[6].clone().addScaledVector(ax, -0.145); g.push(hold(kb, p[6], ax, 0.145, S)); km.add(tube([off(a, 0.012, -0.008, -s * 0.02), off(a, 0.052, -0.026, 0), off(L(a, p[6], 0.7), 0.056, -0.034)], 0.0056, 14, 8), ST); }
     return { kind: 'across', grips: g, perch: off(H, 0.004, 0.024, 0) };
   },
-  swept(H, { km, kb }) {
-    const g = []; for (const s of [1, -1]) { const q = (x, y, z) => off(H, x, y, s * z), p = [H, q(0.02, 0.006, 0.07), q(0.022, 0.03, 0.15), q(-0.02, 0.05, 0.23), q(-0.135, 0.05, 0.282)]; km.add(tube(p, 0.0105, 40, 10), ST); const A = q(-0.04, 0.0505, 0.2425), B = q(-0.148, 0.05, 0.288); kb.add(rod(A, B, 0.0165, 0.0165, 14), '#7a4a2b'); kb.add(new THREE.SphereGeometry(0.0168, 12, 8), '#7a4a2b', new THREE.Matrix4().setPosition(B)); g.push({ c: L(A, B, 0.42), rear: B.clone().sub(A).normalize() }); km.add(tube([q(0.005, 0.03, 0.2), q(-0.03, 0.02, 0.235), q(-0.1, 0.01, 0.262)], 0.0045, 12, 6), ST); }
-    km.add(new THREE.SphereGeometry(0.02, 16, 10, 0, 6.2832, 0, 1.6), '#e0b45a', at(H.x + 0.022, H.y + 0.03, 0.1)); return { kind: 'along', grips: g, perch: off(H, 0.01, 0.026, 0) };
+  swept(H, { km, kb, S }, sweep = 0.125, leather = '#7a4a2b') {
+    const g = []; for (const s of [1, -1]) { const q = (x, y, z) => off(H, x, y, s * z), p = [H, q(0.02, 0.006, 0.07), q(0.03, 0.03, 0.15), q(0.01, 0.05, 0.225), q(-0.055, 0.054, 0.265), q(-sweep - 0.02, 0.05, 0.29)]; km.add(tube(p, BAR_R, 46, 12), ST); const A = q(-0.04, 0.0535, 0.258), B = q(-sweep - 0.045, 0.049, 0.294), ax = B.clone().sub(A).normalize(); kb.add(rod(A, B, GRIP_R, GRIP_R, 18), leather); for (const t of [0.02, 0.98]) km.add(ring(L(A, B, t), ax, GRIP_R + 0.003, 0.009, 18), '#d9b25a'); kb.add(new THREE.SphereGeometry(GRIP_R, 14, 10), leather, new THREE.Matrix4().setPosition(B)); g.push({ c: L(A, B, 0.42), rear: ax }); km.add(tube([q(0.022, 0.03, 0.195), q(0.0, 0.018, 0.235), q(-0.1, 0.004, 0.262)], 0.0056, 14, 8), ST); }
+    km.add(new THREE.SphereGeometry(0.024, 18, 12, 0, 6.2832, 0, 1.6), '#e0b45a', at(H.x + 0.026, H.y + 0.034, 0.1)); km.add(new THREE.SphereGeometry(0.005, 8, 6), '#b58a3c', at(H.x + 0.026, H.y + 0.06, 0.1)); return { kind: 'along', grips: g, perch: off(H, 0.01, 0.026, 0) };
   },
+  north: (H, p) => BARS.swept(H, p, 0.2, '#7a3f22'),
 };
 export { surface, L as mixP, off, ring };

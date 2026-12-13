@@ -34,21 +34,21 @@ export class Butterfly {
       // map span to +/-z and the wing's leading edge to +x
       o.matrix.makeBasis(V(0, 0, s), V(1, 0, 0), V(0, 1, 0)); h.add(o); g.add(h); return { h, s };
     });
-    g.scale.setScalar(1.2);
-    this.p = V(1, 1.5, -0.3); this.v = V(); this.k = 0; this.flap = 0; this.yaw = 0;
+    g.scale.setScalar(1.35);
+    this.p = V(-0.8, 1.7, -0.1); this.v = V(); this.k = 0; this.flap = 0; this.yaw = 0;
   }
-  /** perch: world position of the flower it lands on. */
+  /** perch: where it lands, the top of the rider's hat. */
   update(dt, time, speed, perch) {
     const T = 26, t = time % T, land = smooth(15, 17.5, t) * (1 - smooth(23, 24.5, t)); this.k = land;
-    const a = time * 0.62, tgt = V(1.0 + 0.24 * Math.sin(a) + 0.07 * Math.sin(a * 2.7), 1.44 + 0.13 * Math.sin(a * 1.7 + 1) + 0.05 * Math.sin(time * 5.1), -0.36 + 0.28 * Math.cos(a * 1.13));
+    const a = time * 0.62, tgt = V(-0.82 + 0.2 * Math.sin(a) + 0.07 * Math.sin(a * 2.7), 1.74 + 0.12 * Math.sin(a * 1.7 + 1) + 0.05 * Math.sin(time * 5.1), -0.1 + 0.24 * Math.cos(a * 1.13));   // above the tail: well away from bars, wings and feet
     tgt.lerp(perch, land);
     const old = this.p.clone(); this.p.lerp(tgt, 1 - Math.exp(-(land > 0.98 ? 30 : 5) * dt));
     if (dt > 0) this.v.lerp(this.p.clone().sub(old).divideScalar(dt), 1 - Math.exp(-4 * dt));
     this.root.position.copy(this.p);
     const want = land > 0.6 ? 0.35 : Math.atan2(-this.v.z, 1.1 + this.v.x); this.yaw = lerp(this.yaw, want, 1 - Math.exp(-5 * dt));
-    this.root.rotation.set(0, this.yaw, lerp(0.35 + clamp(this.v.y, -0.5, 0.5) * 0.5, 0.12, land), 'YXZ');
+    this.root.rotation.set(lerp(0.95, 0.5, land), this.yaw, lerp(0.35 + clamp(this.v.y, -0.5, 0.5) * 0.5, 0.12, land), 'YXZ');   // tilted so its blue upper side shows
     this.flap += dt * lerp(27, 3.2, land);
-    const f = lerp(0.35 + 0.95 * Math.sin(this.flap), 0.95 + 0.32 * Math.sin(this.flap), land);
+    const f = lerp(0.42 + 0.62 * Math.sin(this.flap), 0.62 + 0.3 * Math.sin(this.flap), land);
     this.w.forEach(({ h, s }) => { h.rotation.x = -s * f; });
     if (land > 0.9) this.root.position.y += 0.004;
   }

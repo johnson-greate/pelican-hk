@@ -68,43 +68,36 @@ export function wingGeometry(L, pl) {
   return parts.geometry();
 }
 
-/** Wing tip on the grip. Frame: origin = grip centre, +z rearward, +x away from the bike, +y up.
- *  kind 'along'  – the grip runs fore-and-aft (drop-bar hoods, swept bars): primaries sheathe it lengthwise.
- *  kind 'across' – the grip runs sideways (flat and M bars): primaries drape over the top and curl down in front.
- *  gr = grip radius seen from the rider's own scale. */
-export const WRIST = { along: V(0, 0.012, 0.082), across: V(0.004, 0.022, 0.08) };
+/** Wing tip on the grip. Frame: origin = the held part of the grip, +z rearward, +x away from the bike, +y up.
+ *  kind 'along'  – the grip runs fore-and-aft (drop-bar hoods, swept bars): primaries cross over it and tuck in underneath.
+ *  kind 'across' – the grip runs sideways (flat and M bars): primaries drape over the top, down the front and back under.
+ *  Either way the grip's outer end stays bare, so the hold is plain to see. gr = grip radius seen from the rider's own scale. */
+export const WRIST = { along: V(0.006, 0.03, 0.078), across: V(0.004, 0.026, 0.08) };
 export function tipGeometry(kind, gr, pl, k = 1) {
-  const parts = new Parts(), rad0 = gr + 0.0016, CREAM = C(pl.cream), BACK = C(pl.back), QUILL = C(pl.quill), mix = (k) => BACK.clone().lerp(QUILL, k), deg = Math.PI / 180;
-  if (kind === 'along') {
-    const blade = (d, reach, half, layer, droop, base, tip, from = 0.125) => parts.add(surface((u, v, p) => {
-      const s = v * 2 - 1, l = lerp(-from, reach, u), open = smooth(-0.03, -0.12, l), w = half * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.86 + 0.14, 1.9)), 0.62);
-      const rad = rad0 + layer - 0.0016 * s * s, ry = rad + open * 0.026, rx = rad + open * 0.004 - 0.0012, a = d * deg + s * w / (rad + 0.004), past = smooth(0.03, 0.1, l);
-      p.set(Math.cos(a) * rx + past * 0.006 * Math.cos(d * deg), Math.sin(a) * ry + 0.012 * open * 0.8 - droop * past, -l);
-    }, 18, 6, { color: (u, v, c) => { c.copy(base).lerp(tip, smooth(0.5, 0.86, u)); const s = Math.abs(v * 2 - 1); c.multiplyScalar(s < 0.2 ? 0.93 : s > 0.8 ? 0.97 : 1); } }));
-    const P = CREAM.clone().lerp(BACK, 0.35), T = mix(0.5);
-    blade(182, 0.05, 0.015, 0.0005, 0.004, P, T); blade(140, 0.07, 0.0165, 0.0022, 0.004, P, T); blade(62, 0.088, 0.0175, 0.0036, 0.01, P, T); blade(100, 0.098, 0.0175, 0.0054, 0.007, CREAM, T);
-  } else {
-    // Each primary: over the bar, then round its front face. ang runs from 90deg (top) past 0 (front) to the curl.
-    const drape = (x0, half, layer, curl, from, base, tip) => parts.add(surface((u, v, p) => {
-      const s = v * 2 - 1, w = half * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.85 + 0.15, 1.5)), 0.6), R = rad0 + layer - 0.0012 * s * s, L1 = from, L2 = R * (90 + curl) * deg, l = u * (L1 + L2);
-      if (l < L1) { const k = 1 - l / L1; p.set(x0 + s * w, R + 0.02 * k * k + 0.004 * k, L1 * k); }
-      else { const a = 90 * deg - (l - L1) / R; const out = smooth(0.4, 1, (l - L1) / L2) * 0.004; p.set(x0 * (1 + 0.1 * smooth(L1, L1 + L2, l)) + s * w, Math.sin(a) * (R + out), -Math.cos(a) * (R + out)); }
-    }, 26, 6, { color: (u, v, c) => { c.copy(base).lerp(tip, smooth(0.55, 0.9, u)); const s = Math.abs(v * 2 - 1); c.multiplyScalar(s < 0.2 ? 0.93 : s > 0.8 ? 0.97 : 1); } }));
-    const P = CREAM.clone().lerp(BACK, 0.3), T = mix(0.55);
-    [[-0.05, 0.0165, 0, 70], [-0.028, 0.018, 0.0018, 95], [0.018, 0.018, 0, 95], [-0.005, 0.0185, 0.0036, 105]].forEach(([x, h, l, c]) => drape(x, h, l, c, 0.11, P, T));
-    drape(0.038, 0.0165, 0.0022, 80, 0.105, CREAM, T);
-  }
-  // Outer fan: the primaries carry the wing's trailing edge on past the bar, so from the side the tip reads as feathers, never a hand.
-  const f = featherGeo(9, 6, 0.14), X = V(), Y = V(), Z = V(), m = new THREE.Matrix4(), ox = kind === 'along' ? 0 : 0.056 / k - 0.012;
+  const parts = new Parts(), CREAM = C(pl.cream), BACK = C(pl.back), QUILL = C(pl.quill), mix = (q) => BACK.clone().lerp(QUILL, q), deg = Math.PI / 180, along = kind === 'along', q = V(), T = V(), N = V(), S = V();
+  /** One primary: from the wrist to the bar, then round it. at: place along the grip; turn: degrees wrapped from the top. */
+  const wrap = (pos, half, layer, turn, dark, side = 1) => {
+    const R = gr + 0.0024 + layer, wr = along ? V(0.004, 0.036 + layer * 2, 0.112) : V(pos * 0.45, 0.032 + layer * 2, 0.118), pts = [wr];
+    if (along) { const z = pos; pts.push(V(0.002 * side, R + 0.013, lerp(z, 0.1, 0.5))); for (let i = 0; i <= 10; i++) { const a = (90 - side * lerp(8, turn, i / 10)) * deg; pts.push(V(Math.cos(a) * R, Math.sin(a) * R, z + 0.014 - 0.02 * i / 10)); } }
+    else { pts.push(V(pos * 0.8, R + 0.012, 0.055)); for (let i = 0; i <= 10; i++) { const a = (90 + lerp(-8, turn, i / 10)) * deg; pts.push(V(pos, Math.sin(a) * R, Math.cos(a) * R)); } }
+    const cv = new THREE.CatmullRomCurve3(pts), tone = mix(dark), pale = side < 0 ? mix(0.4) : CREAM.clone().lerp(BACK, 0.55);
+    for (const face of [0, 1]) parts.add(surface((u, v, p) => {
+      const s = v * 2 - 1; cv.getPointAt(Math.min(1, u), q); cv.getTangentAt(Math.min(1, u), T); if (along) S.set(0, 0, 1); else S.set(1, 0, 0); S.addScaledVector(T, -S.dot(T)).normalize(); N.crossVectors(S, T).normalize(); const up = u < 0.3 ? N.y : along ? N.x * (q.x) + N.y * q.y : N.y * q.y + N.z * q.z; if (up < 0) N.negate();
+      const w = half * Math.pow(Math.sin(Math.PI * Math.pow(u * 0.84 + 0.16, 1.25)), 0.55); p.copy(q).addScaledVector(S, s * w).addScaledVector(N, (0.0034 - 0.0026 * s * s) * (face ? 0.1 : 1));
+    }, 34, 6, { color: (u, v, c) => { c.copy(pale).lerp(tone, smooth(0.16, 0.42, u)); const s = Math.abs(v * 2 - 1); c.multiplyScalar(s < 0.2 ? 0.86 : s > 0.8 ? 1.1 : 1); } }));
+  };
+  const w = 1 / k;
+  if (along) { [[0.034, 0.0105, 0, 175, 0.78], [0.012, 0.0125, 0.0012, 205, 0.9], [-0.012, 0.0125, 0.0024, 215, 1], [-0.036, 0.0115, 0.0012, 200, 0.92]].forEach(([z, h, l, t, d]) => wrap(z * w, h * w, l, t, d)); wrap(0.016 * w, 0.012 * w, 0.0036, 120, 0.6, -1); }
+  else { [[-0.044, 0.0115, 0, 200, 0.8], [-0.02, 0.0125, 0.0012, 215, 0.92], [0.005, 0.0125, 0.0024, 220, 1], [0.03, 0.0125, 0.0012, 205, 0.95]].forEach(([x, h, l, t, d]) => wrap(x * w, h * w, l, t, d)); }
+  // Trailing edge: the rest of the primaries hang back and down from the wrist, behind the bar and clear of the hold.
+  const f = featherGeo(9, 6, 0.14), X = V(), Y = V(), Z = V(), m = new THREE.Matrix4(), ox = along ? 0.002 : 0.03;
   const put = (o, th, out, len, wid, col) => { X.set(out, -Math.sin(th), -Math.cos(th)).normalize(); Z.set(1, 0.1, 0); Z.addScaledVector(X, -Z.dot(X)).normalize(); Y.crossVectors(Z, X); parts.add(f, col, m.makeBasis(X.clone().multiplyScalar(len), Y.clone().multiplyScalar(wid), Z.clone().multiplyScalar(len * 0.55)).setPosition(o.x + ox, o.y, o.z)); };
-  const n = 12;
-  for (let i = n - 1; i >= 0; i--) {
-    const k = i / (n - 1), th = lerp(0.06, 1.95, k), len = lerp(0.195, 0.16, k), x = lerp(0.0265, 0.013, k) + gr - 0.0165, o = V(x, lerp(0.034, -0.016, k), lerp(0.1, 0.112, k));
-    put(o, th, 0.03, len, 0.05, mix(lerp(0.62, 0.42, k))); const pale = CREAM.clone().lerp(BACK, lerp(0.3, 0.8, k));
-    o.x += 0.0024; put(o, th, 0.03, len * 0.79, 0.049, pale); o.x -= 0.0048; put(o, th, 0.03, len * 0.79, 0.049, pale);
+  for (let i = 7; i >= 0; i--) {
+    const u = i / 7, th = lerp(1.22, 2.15, u), len = lerp(0.125, 0.16, u), o = V(lerp(0.022, 0.012, u), lerp(0.03, 0.0, u), lerp(0.072, 0.118, u)); put(o, th, 0.03, len, 0.044, mix(lerp(0.95, 0.6, u)));
+    const pale = CREAM.clone().lerp(BACK, lerp(0.35, 0.7, u)); o.x += 0.0024; put(o, th, 0.03, len * 0.66, 0.044, pale); o.x -= 0.0048; put(o, th, 0.03, len * 0.66, 0.044, pale);
   }
-  for (const [cnt, len, x, z, q] of [[9, 0.1, 0.027, 0.122, 0.3], [8, 0.078, 0.03, 0.138, 0.1], [7, 0.06, 0.032, 0.154, 0]]) for (let i = cnt - 1; i >= 0; i--) {
-    const k = i / (cnt - 1); put(V(x + gr - 0.0165 - 0.012 * k, lerp(0.044, -0.02, k), z), lerp(0.1, 1.7, k), 0.04, len, 0.043, CREAM.clone().lerp(BACK, q).multiplyScalar(1 - 0.03 * (i % 2)));
+  for (const [cnt, len, x, z, bk] of [[8, 0.075, 0.025, 0.094, 0.25], [7, 0.06, 0.028, 0.112, 0.08], [6, 0.05, 0.03, 0.13, 0]]) for (let i = cnt - 1; i >= 0; i--) {
+    const u = i / (cnt - 1); put(V(x - 0.012 * u, lerp(0.046, -0.012, u), z + 0.012 * u), lerp(along ? 1.0 : 0.75, 2.0, u), 0.04, len, 0.04, CREAM.clone().lerp(BACK, bk).multiplyScalar(1 - 0.03 * (i % 2)));
   }
   return parts.geometry();
 }

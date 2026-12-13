@@ -5,40 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#23303a">
 <meta name="robots" content="noindex">
-<title>塘鵝環遊香港</title>
+<title>塘鵝環遊香港 · Pelican Round Hong Kong</title>
 <meta name="description" content="揀地區、揀角色、揀單車，同一班塘鵝踩勻香港。">
 <link rel="icon" href="data:,">
 <style>/*__CSS__*/</style>
 </head>
 <body class="menu">
-<canvas id="c" aria-label="塘鵝踩單車遊香港嘅 3D 畫面"></canvas>
+<canvas id="c" data-a="app.canvas"></canvas>
 <div class="vig"></div>
 
-<section id="menu" aria-label="開始畫面">
-  <header class="title"><p>PELICAN ROUND HONG KONG</p><h1>塘鵝環遊香港</h1></header>
-  <div class="picks">
-    <fieldset id="pd"><legend>去邊區</legend><div class="row" role="radiogroup" aria-label="去邊區"></div></fieldset>
-    <fieldset id="pr"><legend>邊個踩</legend><div class="row" role="radiogroup" aria-label="邊個踩"></div></fieldset>
-    <fieldset id="pb"><legend>踩邊架</legend><div class="row" role="radiogroup" aria-label="踩邊架"></div></fieldset>
+<section id="menu" data-a="app.title">
+  <header class="title"><p id="over"></p><h1 data-t="app.title"></h1></header>
+  <div class="bar"><div class="tabs" role="tablist"><button role="tab" id="tb-pick" aria-controls="t-pick" data-tab="pick" data-t="menu.tabChoose"></button><button role="tab" id="tb-pal" aria-controls="t-pal" data-tab="pal" data-t="menu.tabColours"></button><button role="tab" id="tb-snd" aria-controls="t-snd" data-tab="snd" data-t="menu.tabSound"></button></div><select id="lang" data-a="menu.language"></select></div>
+  <div class="picks" id="t-pick" role="tabpanel" aria-labelledby="tb-pick">
+    <fieldset id="pd"><legend data-t="menu.where"></legend><div class="row" role="radiogroup" data-a="menu.where"></div></fieldset>
+    <fieldset id="pr"><legend data-t="menu.who"></legend><div class="row" role="radiogroup" data-a="menu.who"></div></fieldset>
+    <fieldset id="pb"><legend data-t="menu.which"></legend><div class="row" role="radiogroup" data-a="menu.which"></div></fieldset>
   </div>
-  <div class="start"><p id="sum" aria-live="polite"></p><button id="go">出發！</button></div>
+  <div class="picks sheet" id="t-pal" role="tabpanel" aria-labelledby="tb-pal" hidden>
+    <fieldset><legend data-t="palette.presets"></legend><div class="sets" id="sets"></div></fieldset>
+    <fieldset><legend data-t="palette.time"></legend><div class="seg" id="tones"></div></fieldset>
+    <fieldset><legend><span data-t="palette.custom"></span><button class="link" id="palundo" data-t="palette.undoAll"></button></legend><div class="cols" id="cols"></div><p class="warn" id="warn" role="status" hidden><span></span><button class="link" data-t="palette.warnFix"></button></p></fieldset>
+    <fieldset><legend data-t="palette.code"></legend><div class="line"><input id="code" readonly data-a="palette.code"><button class="btn" id="copy" data-t="palette.copy"></button></div><div class="line"><input id="paste" data-p="palette.paste" data-a="palette.paste" autocomplete="off" spellcheck="false" maxlength="80"><button class="btn" id="apply" data-t="palette.apply"></button></div><p class="note" id="codemsg" role="status"></p></fieldset>
+  </div>
+  <div class="picks sheet" id="t-snd" role="tabpanel" aria-labelledby="tb-snd" hidden><div id="sndbox">
+    <fieldset><legend data-t="sound.music"></legend><div class="list" id="bgm" role="radiogroup" data-a="sound.music"></div><p class="note" id="sndmsg" role="status"></p></fieldset>
+    <fieldset id="ytbox" hidden><legend data-t="sound.ytLabel"></legend><div class="line"><input id="yt" inputmode="url" data-a="sound.ytLabel" placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off" spellcheck="false" maxlength="300"><button class="btn" id="ytgo"></button></div><p class="note" id="ytmsg" role="status"></p></fieldset>
+    <fieldset><legend data-t="sound.effects"></legend><div class="fx" id="fx"></div></fieldset>
+  </div></div>
+  <div class="reset" id="resetrow" hidden><button class="link" id="reset" data-t="settings.reset"></button><span data-t="settings.resetNote"></span></div>
+  <div class="start"><p id="sum" aria-live="polite"></p><button id="go" data-t="menu.go"></button></div>
 </section>
 
 <div class="hud tl">
   <div class="plate"><span id="pen"></span><strong id="pzh"></strong></div>
   <p class="next" id="next"></p>
 </div>
-<aside id="card" aria-live="polite"><i class="stamp" aria-hidden="true"><span>到此</span><span>一遊</span></i><h2></h2><p></p></aside>
+<aside id="card" aria-live="polite"><i class="stamp" aria-hidden="true"><span></span><span></span></i><h2></h2><p></p></aside>
 <div class="hud tr">
-  <div class="marks" id="marks" aria-label="地標打卡進度"></div>
-  <div class="tools"><button id="snd" aria-pressed="false" aria-label="開聲"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button><button id="back">揀過</button></div>
+  <div class="marks" id="marks"></div>
+  <div class="tools"><button id="snd" aria-expanded="false" aria-controls="pop" data-a="menu.tabSound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button><button id="back" data-t="hud.change"></button></div>
 </div>
-<nav class="ctl" aria-label="控制">
-  <div class="seg" role="group" aria-label="鏡頭"><button data-view="side">側面</button><button data-view="rear">後面</button><button data-view="front">前面</button></div>
-  <label><span>車速</span><input id="speed" type="range" min="6" max="32" step="1" value="16" aria-label="車速，每小時公里"><output id="spd">16</output><small>km/h</small></label>
-  <button id="play" aria-label="暫停"><svg viewBox="0 0 24 24"><path class="pa" d="M8 5v14M16 5v14"/><path class="pl" d="M8 5.5v13l10.5-6.5z"/></svg><span>暫停</span></button>
+<section id="pop" class="hud" data-a="menu.tabSound" hidden><button id="popx" data-a="hud.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></section>
+<nav class="ctl" data-a="hud.camera">
+  <div class="seg" role="group" data-a="hud.camera"><button data-view="side" data-t="hud.side"></button><button data-view="rear" data-t="hud.rear"></button><button data-view="front" data-t="hud.front"></button></div>
+  <label><span data-t="hud.speed"></span><input id="speed" type="range" min="6" max="32" step="1" value="16" data-a="hud.speed"><output id="spd">16</output><small data-t="hud.kmh"></small></label>
+  <button id="play"><svg viewBox="0 0 24 24"><path class="pa" d="M8 5v14M16 5v14"/><path class="pl" d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button>
 </nav>
-<div id="boot"><p>執緊車，等陣…</p></div>
+<section id="player" hidden aria-label="YouTube"><div id="frame"></div><p><a id="ytopen" target="_blank" rel="noopener noreferrer" data-t="sound.ytOpen"></a><button class="link" id="ytx" data-t="sound.ytStop"></button></p></section>
+<div id="boot"><p></p></div>
 <script>/*__BUNDLE__*/</script>
 </body>
 </html>

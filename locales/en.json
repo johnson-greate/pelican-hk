@@ -1,0 +1,255 @@
+{
+  "$meta": {
+    "name": "English",
+    "tag": "en",
+    "dir": "ltr",
+    "match": [
+      "en"
+    ],
+    "fallback": [
+      "zh-Hant"
+    ],
+    "order": 4
+  },
+  "app": {
+    "title": "Pelican Round Hong Kong",
+    "small": "塘鵝環遊香港",
+    "loading": "Getting the bikes ready…",
+    "noWebGL": "WebGL is not available on this device or browser, so the 3D view cannot be shown. Please try another browser.",
+    "going": "Riding over to {district}…",
+    "canvas": "3D view of a pelican cycling through Hong Kong"
+  },
+  "menu": {
+    "language": "Language",
+    "tabChoose": "Choose",
+    "tabColours": "Colours",
+    "tabSound": "Sound",
+    "where": "Where to",
+    "who": "Who rides",
+    "which": "Which bike",
+    "summary": "{rider} rides to {district}. Bike: {bike}.",
+    "story": "Story: {story}",
+    "go": "Ride!"
+  },
+  "hud": {
+    "change": "Change",
+    "stamps": "Stamps",
+    "collected": "collected",
+    "notYet": "not yet",
+    "passing": "Passing: ",
+    "next": "Next: ",
+    "distance": "{place}, {distance:meter}",
+    "camera": "Camera",
+    "side": "Side",
+    "rear": "Behind",
+    "front": "Front",
+    "speed": "Speed",
+    "pause": "Pause",
+    "resume": "Resume",
+    "close": "Close",
+    "stampTop": "Been",
+    "stampBottom": "here",
+    "kmh": "km/h"
+  },
+  "palette": {
+    "presets": "Ready-made sets",
+    "custom": "Make your own",
+    "frame": "Frame",
+    "accent": "Bike trim",
+    "time": "Time of day",
+    "tone": {
+      "auto": "Original",
+      "dawn": "Morning",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "set": {
+      "own": "Original",
+      "coast": "Coast",
+      "mint": "Mint morning",
+      "sunset": "Sunset",
+      "neon": "Neon night",
+      "tea": "Milk tea"
+    },
+    "undo": "Undo",
+    "undoAll": "Undo all",
+    "part": {
+      "cap": "Cap",
+      "scarf": "Scarf",
+      "kerchief": "Headscarf",
+      "strap": "Camera strap",
+      "helmet": "Helmet",
+      "chin": "Chin strap",
+      "flatcap": "Flat cap",
+      "towel": "Towel stripes"
+    },
+    "warn": "{item}: far from {rider}’s signature colour. Friends may not recognise this pelican.",
+    "warnAs": "{item}: far from {rider}’s signature colour, and close to {other}’s.",
+    "warnFix": "Use signature colour",
+    "code": "Palette code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "paste": "Paste a friend’s code",
+    "apply": "Apply",
+    "codeOk": "Applied.",
+    "codeBad": "That is not a palette code. It should look like: "
+  },
+  "sound": {
+    "music": "Music",
+    "bgm": {
+      "none": "Mute",
+      "coast": "Seaside synth tune",
+      "wind": "Tailwind (original, monsoon mood)",
+      "yt": "My YouTube playlist"
+    },
+    "making": "Building the tune…",
+    "tap": "Tap anywhere to start the music.",
+    "noAudio": "This browser cannot play sound.",
+    "ytLabel": "YouTube playlist link",
+    "ytPlay": "Play",
+    "ytStop": "Stop",
+    "ytNote": "Nothing connects to YouTube until you press Play. The playlist must be public or unlisted.",
+    "ytBad": "That is not a playlist link. It needs a list= part.",
+    "ytFile": "You opened this page as a local file, so YouTube may show error 153. It works reliably from a web address.",
+    "ytOpen": "Open in YouTube",
+    "effects": "Ride sounds",
+    "fx": {
+      "wind": "Wind",
+      "pedal": "Pedals",
+      "chain": "Chain",
+      "street": "Street"
+    }
+  },
+  "settings": {
+    "reset": "Reset preferences",
+    "resetSure": "Press again to reset",
+    "resetNote": "Your choices stay on this device. Resetting keeps your stamps."
+  },
+  "district": {
+    "central": {
+      "name": "Central & Western",
+      "mood": "Morning tramway",
+      "story": "A Date on the Stone Steps"
+    },
+    "ytm": {
+      "name": "Yau Tsim Mong",
+      "mood": "Neon after dark",
+      "story": "Night Market Treasure Hunt"
+    },
+    "shatin": {
+      "name": "Sha Tin",
+      "mood": "Riverside afternoon",
+      "story": "Family Day on the Shing Mun"
+    }
+  },
+  "rider": {
+    "tong": {
+      "name": "Ah Tong",
+      "role": "Our hero"
+    },
+    "ou": {
+      "name": "Siu Au",
+      "role": "Girlfriend"
+    },
+    "mui": {
+      "name": "Tong Mui",
+      "role": "Little sister"
+    },
+    "suk": {
+      "name": "Uncle Tong",
+      "role": "Dad"
+    },
+    "george": {
+      "name": "George",
+      "role": "Seaside friend"
+    }
+  },
+  "bike": {
+    "road": {
+      "name": "Road Bike",
+      "note": "700c racer"
+    },
+    "mtb": {
+      "name": "Mountain Bike",
+      "note": "Fat tyres"
+    },
+    "dahon": {
+      "name": "Dahon-style",
+      "note": "20-inch folder"
+    },
+    "brompton": {
+      "name": "Brompton-style",
+      "note": "16-inch folder"
+    },
+    "birdy": {
+      "name": "Birdy-style",
+      "note": "18-inch, full suspension"
+    },
+    "moulton": {
+      "name": "Alex Moulton-style",
+      "note": "Spaceframe small-wheeler"
+    },
+    "strida": {
+      "name": "Strida-style",
+      "note": "A-frame folder"
+    },
+    "reach": {
+      "name": "Pacific Reach-style",
+      "note": "20-inch, rear suspension"
+    },
+    "vintage": {
+      "name": "Vintage Bike",
+      "note": "Leather saddle, basket"
+    }
+  },
+  "mark": {
+    "slab": {
+      "name": "Stone Slab Street",
+      "fact": "Officially Pottinger Street, after Hong Kong’s first governor. The uneven slabs give grip and let rain drain away."
+    },
+    "escalator": {
+      "name": "Mid-Levels Escalator",
+      "fact": "Opened in {opened:year}. It runs for over {length:meter} and climbs {rise:meter} from Central to the Mid-Levels."
+    },
+    "tower": {
+      "name": "IFC-style Tower",
+      "fact": "Modelled on Two IFC: {floors:number} storeys, finished in {opened:year}, and once the tallest building in Hong Kong."
+    },
+    "wheel": {
+      "name": "Hong Kong Observation Wheel",
+      "fact": "{height:meter} tall with {cabins:number} gondolas, turning on the Central harbourfront since {opened:month}."
+    },
+    "neon": {
+      "name": "Neon Sign Street",
+      "fact": "Each neon sign is bent by hand, stroke by stroke, from glass tubes softened over a flame."
+    },
+    "temple": {
+      "name": "Temple Street Night Market",
+      "fact": "Named after the Tin Hau temple on the street. After dark it becomes an open-air market."
+    },
+    "clock": {
+      "name": "Tsim Sha Tsui Clock Tower",
+      "fact": "Finished in {opened:year} and {height:meter} tall. It is all that remains of the old Kowloon railway terminus."
+    },
+    "stars": {
+      "name": "Avenue of Stars",
+      "fact": "Since it reopened in {reopened:year}, the stars’ handprints sit on the wooden handrail, not on the ground."
+    },
+    "chekung": {
+      "name": "Che Kung Temple",
+      "fact": "The present main hall in Tai Wai dates from {opened:year}. Worshippers turn its pinwheels for good luck."
+    },
+    "river": {
+      "name": "Shing Mun River & Lek Yuen Bridge",
+      "fact": "The lower river was once a bay, Tide Cove. New town reclamation from the 1970s shaped it into a channel."
+    },
+    "pagoda": {
+      "name": "Ten Thousand Buddhas Monastery",
+      "fact": "Finished in {opened:year}, with a nine-storey pagoda. It actually holds close to {statues:number} Buddha statues."
+    },
+    "amah": {
+      "name": "Amah Rock",
+      "fact": "A natural hilltop rock. Legend says a fisherman’s wife waited here daily, child on her back, until she turned to stone."
+    }
+  }
+}

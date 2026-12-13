@@ -1,6 +1,7 @@
 // 分區共用工具：無限循環街道、貼圖合集、招牌、店舖、天空、路面、水面。
 // 每區係一條 LOOP 米長嘅環形街，切成 40 米一段；踩過嘅一段會喺前面再出現，所以永遠踩唔完，又唔使不停生成。
 import * as THREE from 'three';
+import { detail } from '../atmos.js';
 import { V, Parts, at, rng, lerp, clamp, smooth, wrap, canvasTex, glowTexture, FONT, SERIF } from '../util.js';
 
 export const LOOP = 480, CHUNK = 40;
@@ -36,9 +37,11 @@ export class Street {
   }
   update(dist) { for (const o of [...this.chunks, ...this.items]) { const x = wrap(o.userData.s - dist, LOOP); o.position.x = x; o.visible = Math.abs(x) < (o.userData.range || 232); } }
 }
+/** A spray of leaves on clear ground, tinted by vertex colour. */
+const leafTex = () => canvasTex(256, 256, (g) => { const R = rng(91); g.clearRect(0, 0, 256, 256); for (let i = 0; i < 150; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * 104, x = 128 + Math.cos(a) * q, y = 128 + Math.sin(a) * q, L = 13 + R() * 10, v = 150 + R() * 105 | 0; g.save(); g.translate(x, y); g.rotate(a + (R() - 0.5) * 1.8); g.fillStyle = `rgb(${v},${v},${v * 0.92 | 0})`; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -L * 0.62, L, 0); g.quadraticCurveTo(0, L * 0.62, -L, 0); g.fill(); g.strokeStyle = 'rgba(60,70,40,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-L, 0); g.lineTo(L, 0); g.stroke(); g.restore(); } });
 export function baseMats(o = {}) {
   return {
-    matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, envMapIntensity: 0.7 }), two: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide, envMapIntensity: 0.7 }),
+    matte: detail(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, envMapIntensity: 0.7 }), 'solid'), two: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide, envMapIntensity: 0.7 }), leaf: detail(new THREE.MeshStandardMaterial({ map: leafTex(), vertexColors: true, roughness: 0.8, side: THREE.DoubleSide, alphaTest: 0.42, envMapIntensity: 0.6 }), 'leaf'),
     metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.6 }), gloss: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.35 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true }), ...o,
   };
 }
@@ -84,15 +87,18 @@ const NOISE = `float gh(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+
 /** Road and pavement. paint (GLSL) sets: vec3 col, float wet, vec3 glw, from g = (metres along, z), az, far, S = metres into the loop. */
 export class Ground {
   constructor({ paint, mirror = null, zMin = -60, zMax = 60, wetMax = 0 }) {
-    this.u = { uScroll: { value: 0 }, uT: { value: 0 }, uRider: { value: 0 }, uWA: { value: -0.43 }, uWB: { value: 0.58 }, uNight: { value: 0 }, ...(mirror ? mirror.u : {}) };
+    this.u = { uScroll: { value: 0 }, uT: { value: 0 }, uRider: { value: 0 }, uWA: { value: -0.43 }, uWB: { value: 0.58 }, uRake: { value: 0 }, ...(mirror ? mirror.u : {}) };
     const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.82, envMapIntensity: 0.5 });
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec4 vR; uniform mat4 uTexM;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 wp0 = modelMatrix * vec4(position,1.); vW = wp0.xyz; vR = uTexM * wp0;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vW; varying vec4 vR; uniform float uScroll, uT, uRider, uWA, uWB, uNight; ${mirror ? 'uniform sampler2D uRefl; uniform vec2 uPx; uniform float uReflOn;' : ''} ${NOISE} float gWet; vec3 gGlow;`)
+        varying vec3 vW; varying vec4 vR; uniform float uScroll, uT, uRider, uWA, uWB, uRake; ${mirror ? 'uniform sampler2D uRefl; uniform vec2 uPx; uniform float uReflOn;' : ''} ${NOISE} float gWet; vec3 gGlow;`)
         .replace('#include <color_fragment>', `vec2 g = vec2(vW.x + uScroll, vW.z); float far = smoothstep(80., 16., distance(vW, cameraPosition)), S = mod(g.x, ${LOOP.toFixed(1)}), wet = 0.; vec3 col = vec3(.2), glw = vec3(0.);
           ${paint}
+          { // low sun through street trees and gaps on the rider's side: long, soft, leafy shade lying across the road
+            vec2 q = vec2(g.x - vW.z*.72, vW.z); float x1 = rep(q.x, 15.), x2 = rep(q.x+6., 40.); float crown = smoothstep(1.2,.45, length(vec2(x1*.36, (vW.z-1.9)*.3))) , trunk = smoothstep(.2,.1,abs(x1)) * smoothstep(1.6,3.,vW.z), leafy = smoothstep(.3,.56, gn(q*vec2(1.5,1.2))*.6+gn(q*vec2(4.6,3.4))*.4), gap = smoothstep(9.,11.,abs(x2)) ;
+            col *= 1. - uRake*(.46*max(crown*leafy, trunk) + .16*(1.-gap)) * far; col *= mix(vec3(1.), vec3(1.07,1.01,.93), uRake*(1.-crown*leafy)); }
           diffuseColor.rgb = col; gWet = wet; gGlow = glw;`)
         .replace('#include <opaque_fragment>', `
           ${mirror ? `{ vec3 vd = normalize(cameraPosition - vW); float fr = pow(1.-clamp(vd.y,0.,1.), 3.); vec2 uv = vR.xy / vR.w; float lod = 2.6 + smoothstep(6., 60., distance(vW, cameraPosition)) * .9; vec2 o = uPx * exp2(lod) * .8, w = (vec2(gn(g*3.), gn(g*3.+9.))-.5)*.012;
@@ -177,5 +183,11 @@ export function facadePainter(kind, seed, lit = 0) {
       for (let f = 0; f < 6; f++) { const y = f * h / 6; for (let i = 0; i < 8; i++) { const x = w * i / 8 + 6; win(x, y + h * 0.03, w / 8 - 14, h * 0.085, { frame: '#b9c2c2', top: '#7d9aa6', bot: '#3b515b' }); if (!em && R() < 0.4) B(x + 4, y + h * 0.122, w / 8 - 22, 5, '#d9d9d2'); if (!em && R() < 0.22) for (let k = 0; k < 4; k++) B(x + k * 10, y + h * 0.126, 8, 12, ['#d9534a', '#f1efe6', '#4a86b8', '#f0c04a'][(R() * 4) | 0]); } if (!em) B(0, y, w, 4, 'rgba(120,110,90,.35)'); } if (!em) { B(w * 0.49, 0, w * 0.02, h, 'rgba(90,80,60,.35)'); B(0, 0, w * 0.02, h, 'rgba(90,80,60,.25)'); } }
   };
 }
-export const halo = (color, w, h, o = 0.5) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTexture(), color, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending })); return m; };
+/** Drifting banks of mist: a few soft sheets across the middle distance. */
+export function mistBanks(list, color) { // list: [z, y, w, h, opacity]
+  const tex = canvasTex(512, 128, (g, w, h) => { const R = rng(17); g.clearRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = R() * w, y = h * (0.35 + R() * 0.4), r = 26 + R() * 46; for (const dx of [-w, 0, w]) { const q = g.createRadialGradient(x + dx, y, 0, x + dx, y, r); q.addColorStop(0, 'rgba(255,255,255,.17)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x + dx - r, y - r, r * 2, r * 2); } } g.globalCompositeOperation = 'destination-in'; const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.45, '#000'); v.addColorStop(0.7, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = v; g.fillRect(0, 0, w, h); });
+  tex.wrapS = THREE.RepeatWrapping; const root = new THREE.Group(), L = list.map(([z, y, w, h, o], i) => { const t = i ? tex.clone() : tex; t.repeat.set(w / (h * 5), 1); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, color, transparent: true, opacity: o, depthWrite: false, fog: false })); m.position.set(0, y, z); m.renderOrder = 2 + i * 0.01; root.add(m); return { m, t, k: 1 / (h * 5), par: 1 }; });
+  return { root, L, update(t, dist) { L.forEach((b, i) => { b.t.offset.x = ((dist + t * (0.6 + i * 0.25)) * b.k) % 1 + i * 0.37; }); }, tint(c) { L.forEach((b) => b.m.material.color.set(c)); } };
+}
+export const halo = (color, w, h, o = 0.5) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTexture(), color, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); return m; };
 export { V, Parts, at, rng, lerp, clamp, smooth, wrap, canvasTex, THREE };
